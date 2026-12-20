@@ -1,1 +1,0 @@
-# yellosis-smart-toilet

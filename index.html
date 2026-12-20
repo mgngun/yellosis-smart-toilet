@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yellosis Care — Smart Toilet Hub</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <style>
+        :root {
+            --bg-outer: #F2F4F7;
+            --bg-app: #FFFFFF;
+            --surface: #FFFFFF;
+            --surface-soft: #F7F9FC;
+            --border: #ECEFF4;
+            --border-strong: #DFE4EC;
+
+            --ink-primary: #191F28;
+            --ink-secondary: #4E5968;
+            --ink-muted: #8B95A1;
+
+            --accent: #3196F6;
+            --accent-hover: #1E85E6;
+            --accent-soft: #EEF6FF;
+            --accent-border: #CFE6FD;
+
+            --weight-bg: #F1F3F7;
+            --weight-fg: #6B7684;
+            --bpm-bg: #FDF0F1;
+            --bpm-fg: #E5737B;
+
+            --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-outer);
+            color: var(--ink-primary);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 430px;
+            min-height: min(740px, calc(100vh - 32px));
+            background: var(--bg-app);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 28px 20px 20px;
+        }
+
+        .hero {
+            margin-bottom: 22px;
+        }
+
+        .kicker {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .hero p {
+            font-size: 0.84rem;
+            line-height: 1.5;
+            color: var(--ink-secondary);
+            word-break: keep-all;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .menu-card {
+            text-decoration: none;
+            color: inherit;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px 17px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .menu-card:hover {
+            border-color: var(--accent-border);
+            background: #FAFCFF;
+            box-shadow: 0 6px 20px rgba(49, 150, 246, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .menu-card:active {
+            transform: scale(0.99);
+        }
+
+        .menu-card.primary {
+            border-color: var(--accent-border);
+            background: linear-gradient(180deg, #FFFFFF 0%, #F5FAFF 100%);
+            box-shadow: 0 6px 18px rgba(49, 150, 246, 0.09);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .icon-main {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .icon-b1 {
+            background: var(--weight-bg);
+            color: var(--weight-fg);
+        }
+
+        .icon-b2 {
+            background: var(--bpm-bg);
+            color: var(--bpm-fg);
+        }
+
+        .card-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-size: 0.97rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--ink-primary);
+        }
+
+        .pill {
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #FFFFFF;
+            flex-shrink: 0;
+        }
+
+        .pill.soft {
+            background: var(--surface-soft);
+            color: var(--ink-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .card-desc {
+            font-size: 0.77rem;
+            line-height: 1.45;
+            color: var(--ink-secondary);
+            word-break: keep-all;
+        }
+
+        .arrow {
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+
+        .tip-box {
+            margin-top: 16px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.74rem;
+            line-height: 1.5;
+            color: var(--ink-secondary);
+            word-break: keep-all;
+        }
+
+        .tip-box strong {
+            color: var(--ink-primary);
+        }
+
+        .app-footer {
+            margin-top: auto;
+            padding-top: 22px;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ink-secondary);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+                background: var(--bg-app);
+                align-items: stretch;
+            }
+
+            .container {
+                max-width: 100%;
+                min-height: 100dvh;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="hero">
+            <span class="kicker">YELLOSIS · BLE WEBAPP</span>
+            <h1>스마트 토일렛<br>건강 측정 허브</h1>
+            <p>사용할 측정 화면을 선택하세요. Web Bluetooth를 지원하는 Chrome / Edge에서 동작합니다.</p>
+        </header>
+
+        <nav class="menu-list" aria-label="웹앱 선택">
+            <!-- 1. 통합 웹앱 -->
+            <a class="menu-card primary" href="./00_BPM_weight_Temp_BLE_webapp_for_Toilet_Seat_esp32_s3/">
+                <span class="card-icon icon-main" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
+                </span>
+                <div class="card-body">
+                    <div class="card-title-row">
+                        <span class="card-title">통합 건강 측정</span>
+                        <span class="pill">B1 + B2</span>
+                    </div>
+                    <p class="card-desc">용변 전·후 체중 변화, 심박수, 체온 통합 측정 및 로컬 히스토리·CSV 저장</p>
+                </div>
+                <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                </svg>
+            </a>
+
+            <!-- 2. 발판 체중계 단독 테스트 -->
+            <a class="menu-card" href="./00_weight_ble_esp32-c3_board1/board1_scale_test_webapp.html">
+                <span class="card-icon icon-b1" aria-hidden="true">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="3" />
+                        <path d="M8 9h8" />
+                        <path d="M12 9v3" />
+                    </svg>
+                </span>
+                <div class="card-body">
+                    <div class="card-title-row">
+                        <span class="card-title">발판 체중계 단독 테스트</span>
+                        <span class="pill soft">B1 ONLY</span>
+                    </div>
+                    <p class="card-desc">Scale_Board1 직접 연결 · 영점/체중 보정 · 실시간 안정화 및 로컬 저장</p>
+                </div>
+                <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                </svg>
+            </a>
+
+            <!-- 3. 변좌 심박·체온 단독 테스트 -->
+            <a class="menu-card"
+                href="./0_BPM_Temp_BLE_webapp_for_Toilet_Seat_esp32_s3_261209/health_monitor_webapp_fixedt_esp32_s3_261209.html">
+                <span class="card-icon icon-b2" aria-hidden="true">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                </span>
+                <div class="card-body">
+                    <div class="card-title-row">
+                        <span class="card-title">변좌 심박·체온 단독 테스트</span>
+                        <span class="pill soft">B2 ONLY</span>
+                    </div>
+                    <p class="card-desc">HealthMonitor(ESP32-S3) PPG 심박수 및 비접촉 IR 체온 단독 검증</p>
+                </div>
+                <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                </svg>
+            </a>
+
+            <div class="tip-box">
+                <strong>안내:</strong> 통합 테스트 시에는 발판 단독 테스트 창을 닫아두어야 Board 2가 발판(Scale_Board1)과 정상 연결됩니다.
+            </div>
+        </nav>
+
+        <footer class="app-footer">Yellosis Inc. ©</footer>
+    </div>
+</body>
+
+</html>

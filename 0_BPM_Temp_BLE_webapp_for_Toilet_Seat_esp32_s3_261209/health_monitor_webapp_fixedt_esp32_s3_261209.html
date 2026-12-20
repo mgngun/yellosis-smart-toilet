@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART TOILET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #E0F6FF 50%, #F0F8FF 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container.home-view {
+            min-height: calc(100vh - 30px);
+        }
+
+        .container.data-view {
+            min-height: calc(100vh - 30px);
+            max-height: calc(100vh - 30px);
+            overflow-y: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FFF9E6 0%, #FFFACD 50%, #FFEAA7 100%);
+            color: #333;
+            text-align: center;
+            padding: 15px 20px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .header .subtitle {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .connection-status {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff4757;
+            transition: all 0.3s ease;
+        }
+
+        .connection-status.connected {
+            background: #2ed573;
+            box-shadow: 0 0 10px rgba(46, 213, 115, 0.5);
+        }
+
+        #phoneConnStatus {
+            top: 15px;
+            right: 15px;
+        }
+
+        .status-labels {
+            position: absolute;
+            top: 30px;
+            right: 15px;
+            font-size: 0.65rem;
+            color: #666;
+            text-align: right;
+        }
+
+        .main-content {
+            padding: 15px 20px;
+            text-align: center;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .connect-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            min-height: calc(100vh - 200px);
+            justify-content: center;
+        }
+
+        .health-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: white;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .connect-btn {
+            background: #48CAE4;
+            color: white;
+            border: none;
+            padding: 10px 80px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(72, 202, 228, 0.3);
+        }
+
+        .connect-btn:hover {
+            background: #0096C7;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(72, 202, 228, 0.4);
+        }
+
+        .measurements {
+            display: none;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 5px;
+        }
+
+        .measurements.show {
+            display: grid;
+        }
+
+        .measurement-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+        }
+
+        .bpm-card {
+            border-left-color: #ff6b6b;
+        }
+
+        .temp-card {
+            border-left-color: #ffa726;
+        }
+
+        .measurement-label {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .measurement-value-container {
+            min-height: 40px;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+        }
+
+        .measurement-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #333;
+            transition: opacity 1.0s ease-in-out;
+            opacity: 1;
+        }
+
+        .measurement-unit {
+            font-size: 1rem;
+            color: #888;
+            margin-left: 5px;
+        }
+
+        .timestamp {
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+            margin: 12px 0;
+            padding: 10px;
+            background: rgba(72, 202, 228, 0.1);
+            border-radius: 10px;
+        }
+
+        .home-btn {
+            background: #48CAE4;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(72, 202, 228, 0.3);
+            width: 100%;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 10px 15px;
+            color: #888;
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container home-view">
+        <div class="header">
+            <div class="connection-status" id="phoneConnStatus"></div>
+            <div class="status-labels">
+                <div>BLE Sensor</div>
+            </div>
+            <h1>💗 SMART TOILET</h1>
+            <div class="subtitle">스마트 심박·체온 모니터링 (ESP32-S3)</div>
+        </div>
+
+        <div class="main-content">
+            <div class="connect-section" id="connectSection">
+                <div class="health-icon">🏥</div>
+                <h2>변좌 디바이스에 연결하세요</h2>
+                <p style="color: #666; margin: 8px 0; font-size: 0.9rem;">블루투스를 통해 실시간 심박수와 체온을 확인하세요</p>
+                <button class="connect-btn" id="connectBtn">📱 연결하기</button>
+            </div>
+
+            <div class="measurements" id="measurements">
+                <div class="measurement-card bpm-card">
+                    <div class="measurement-label">❤️ 심박수</div>
+                    <div class="measurement-value-container">
+                        <div class="measurement-value" id="bpmValue">--</div>
+                        <div class="measurement-unit">BPM</div>
+                    </div>
+                </div>
+
+                <div class="measurement-card temp-card">
+                    <div class="measurement-label">🌡️ 체온</div>
+                    <div class="measurement-value-container">
+                        <div class="measurement-value" id="tempValue">--</div>
+                        <div class="measurement-unit">℃</div>
+                    </div>
+                </div>
+
+                <div class="timestamp" id="timestamp">최근 업데이트: --</div>
+                <button class="home-btn" id="disconnectBtn">🔌 연결끊기</button>
+            </div>
+        </div>
+
+        <div class="footer">© Yellosis, Inc.</div>
+    </div>
+
+    <script>
+        class HealthMonitorApp {
+            constructor() {
+                this.device = null;
+                this.characteristic = null;
+                this.isConnected = false;
+                this.isReconnecting = false;
+                this.isConnectAttemptActive = false;
+                this.manualDisconnect = false;
+                this.reconnectTimer = null;
+                this.watchAbort = null;
+                this._onDisconnected = () => this.handleDisconnection();
+                this._onDataReceived = (e) => this.handleDataReceived(e);
+                this.SERVICE_UUID = "0000fff0-0000-1000-8000-00805f9b34fb";
+                this.CHARACTERISTIC_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+
+                this.initializeElements();
+                this.bindEvents();
+
+                this.latestBPM = '--';
+                this.latestTemp = '--';
+                this.bpmBuffer = [];
+                this.tempBuffer = [];
+
+                setInterval(() => this.refreshDisplayData(), 5000);
+                
+                // 페이지 로드 시 이전에 승인된 기기가 있는지 확인하고 자동 연결 프로세스 시작
+                setTimeout(() => this.autoConnectIfPossible(), 500);
+            }
+
+            initializeElements() {
+                this.connectBtn = document.getElementById('connectBtn');
+                this.container = document.querySelector('.container');
+                this.connectSection = document.getElementById('connectSection');
+                this.measurements = document.getElementById('measurements');
+                this.phoneConnStatus = document.getElementById('phoneConnStatus');
+                this.disconnectBtn = document.getElementById('disconnectBtn');
+                this.bpmValue = document.getElementById('bpmValue');
+                this.tempValue = document.getElementById('tempValue');
+                this.timestamp = document.getElementById('timestamp');
+            }
+
+            bindEvents() {
+                this.connectBtn.addEventListener('click', () => this.connectToDevice());
+                this.disconnectBtn.addEventListener('click', () => this.disconnectDevice());
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible' && this.device && !this.isConnected && !this.manualDisconnect) {
+                        this.restartWatchAndPoll();
+                    }
+                });
+            }
+
+            async connectToDevice() {
+                try {
+                    const selected = await navigator.bluetooth.requestDevice({
+                        filters: [{ name: 'HealthMonitor' }],
+                        optionalServices: [this.SERVICE_UUID]
+                    });
+
+                    if (this.device) {
+                        this.device.removeEventListener('gattserverdisconnected', this._onDisconnected);
+                    }
+                    this.device = selected;
+                    this.device.addEventListener('gattserverdisconnected', this._onDisconnected);
+                    this.manualDisconnect = false;
+
+                    await this.performConnection();
+                } catch (error) {
+                    console.error("연결 오류:", error);
+                }
+            }
+
+            async autoConnectIfPossible() {
+                try {
+                    if (navigator.bluetooth && navigator.bluetooth.getDevices) {
+                        const devices = await navigator.bluetooth.getDevices();
+                        const myDevice = devices.find(d => d.name === 'HealthMonitor');
+                        
+                        if (myDevice) {
+                            console.log('이전 연결 기기 발견. 자동 연결 스탠바이...');
+                            this.device = myDevice;
+                            this.device.removeEventListener('gattserverdisconnected', this._onDisconnected);
+                            this.device.addEventListener('gattserverdisconnected', this._onDisconnected);
+                            this.manualDisconnect = false;
+                            this.startReconnectLoop();
+                        }
+                    }
+                } catch (error) {
+                    console.error("자동 연결 확인 오류:", error);
+                }
+            }
+
+            async performConnection() {
+                const server = await this.device.gatt.connect();
+                const service = await server.getPrimaryService(this.SERVICE_UUID);
+                const char = await service.getCharacteristic(this.CHARACTERISTIC_UUID);
+
+                // 재연결 시 리스너 중복 등록 방지
+                if (this.characteristic) {
+                    try {
+                        this.characteristic.removeEventListener('characteristicvaluechanged', this._onDataReceived);
+                    } catch (_) {}
+                }
+                this.characteristic = char;
+                this.characteristic.removeEventListener('characteristicvaluechanged', this._onDataReceived);
+                this.characteristic.addEventListener('characteristicvaluechanged', this._onDataReceived);
+                await this.characteristic.startNotifications();
+
+                this.isConnected = true;
+                this.isReconnecting = false;
+                this.isConnectAttemptActive = false;
+                clearTimeout(this.reconnectTimer);
+                this.stopWatchingAdvertisements();
+                this.phoneConnStatus.classList.add('connected');
+                this.showMeasurements();
+                console.log('연결 완료');
+            }
+
+            stopWatchingAdvertisements() {
+                if (this.watchAbort) {
+                    try { this.watchAbort.abort(); } catch (_) {}
+                    this.watchAbort = null;
+                }
+                if (this.device && this._onAdvReceived) {
+                    this.device.removeEventListener('advertisementreceived', this._onAdvReceived);
+                }
+            }
+
+            async startWatchingAdvertisements() {
+                if (!this.device || !this.device.watchAdvertisements || this.isConnected || this.manualDisconnect) return;
+                this.stopWatchingAdvertisements();
+
+                try {
+                    this.watchAbort = new AbortController();
+                    this._onAdvReceived = () => {
+                        if (!this.isConnected && !this.manualDisconnect) {
+                            this.stopWatchingAdvertisements();
+                            this.tryConnectWithTimeout();
+                        }
+                    };
+                    this.device.addEventListener('advertisementreceived', this._onAdvReceived, { once: true });
+                    await this.device.watchAdvertisements({ signal: this.watchAbort.signal });
+                } catch (_) {
+                    // watchAdvertisements 미지원 시 폴링 폴백
+                }
+            }
+
+            async tryConnectWithTimeout() {
+                if (this.manualDisconnect || this.isConnected || !this.device || this.isConnectAttemptActive) return;
+                this.isConnectAttemptActive = true;
+                try {
+                    if (!this.device.gatt.connected) {
+                        await Promise.race([
+                            this.performConnection(),
+                            new Promise((_, reject) => setTimeout(() => reject(new Error('connect_timeout')), 5000))
+                        ]);
+                    }
+                } catch (_) {
+                    // 실패시 조용히 넘김 (ESP32-S3가 딥슬립 중이거나 멀리 있음)
+                } finally {
+                    this.isConnectAttemptActive = false;
+                }
+            }
+
+            restartWatchAndPoll() {
+                clearTimeout(this.reconnectTimer);
+                this.isReconnecting = true;
+                this.startWatchingAdvertisements();
+                this.checkAndConnect();
+            }
+
+            startReconnectLoop() {
+                if (this.isReconnecting || this.isConnected || this.manualDisconnect) return;
+                this.isReconnecting = true;
+                console.log('자동 재연결 루프 백그라운드 구동 중...');
+                this.startWatchingAdvertisements();
+                this.checkAndConnect();
+            }
+
+            async checkAndConnect() {
+                if (this.manualDisconnect || this.isConnected) {
+                    this.isReconnecting = false;
+                    this.stopWatchingAdvertisements();
+                    return;
+                }
+
+                await this.tryConnectWithTimeout();
+
+                // 2초 후 계속 재시도
+                if (!this.isConnected && !this.manualDisconnect) {
+                    if (!this.watchAbort) this.startWatchingAdvertisements();
+                    this.reconnectTimer = setTimeout(() => this.checkAndConnect(), 2000);
+                }
+            }
+
+            handleDisconnection() {
+                this.isConnected = false;
+                this.isConnectAttemptActive = false;
+                if (this.characteristic) {
+                    try {
+                        this.characteristic.removeEventListener('characteristicvaluechanged', this._onDataReceived);
+                    } catch (_) {}
+                    this.characteristic = null;
+                }
+                this.phoneConnStatus.classList.remove('connected');
+                
+                if (!this.manualDisconnect) {
+                    // 절전 모드로 기기가 꺼졌을 때: 화면은 유지한 채 백그라운드에서 다시 기기를 찾음
+                    this.latestBPM = '--';
+                    this.latestTemp = '--';
+                    this.bpmBuffer = [];
+                    this.tempBuffer = [];
+                    
+                    // 화면에 즉각 하이픈(--) 표시
+                    this.bpmValue.textContent = '--';
+                    this.bpmValue.style.color = '#ccc';
+                    this.tempValue.textContent = '--';
+                    this.tempValue.style.color = '#ccc';
+                    
+                    this.restartWatchAndPoll();
+                } else {
+                    this.isReconnecting = false;
+                    this.stopWatchingAdvertisements();
+                }
+            }
+
+            handleDataReceived(event) {
+                const data = new TextDecoder().decode(event.target.value);
+
+                // 1. 심박수 파싱 및 배열 저장
+                const bpmMatch = data.match(/(?:^|\s)BPM:\s*([\d.]+)/);
+                const statusMatch = data.match(/(?:^|\s)Status:\s*([A-Z_]+)/);
+
+                if (statusMatch && statusMatch[1] === 'OK' && bpmMatch) {
+                    const bpm = parseFloat(bpmMatch[1]);
+                    if (!isNaN(bpm) && bpm >= 45 && bpm <= 180) {
+                        this.bpmBuffer.push(bpm);
+                    }
+                }
+
+                // 2. 체온 파싱 및 배열 저장
+                //    (주의: PPG의 Status:NO_FINGER가 있어도 Temp 숫자는 독립적으로 수신해야 함)
+                const tempValueMatch = data.match(/(?:^|\s)Temp:\s*([\d.]+)/);
+
+                if (tempValueMatch) {
+                    const temp = parseFloat(tempValueMatch[1]);
+                    if (!isNaN(temp) && temp >= 30 && temp <= 42) {
+                        this.tempBuffer.push(temp);
+                    }
+                }
+            }
+
+            refreshDisplayData() {
+                if (!this.isConnected) return;
+
+                // 5초간 수집된 심박수 평균 계산
+                if (this.bpmBuffer.length > 0) {
+                    const sum = this.bpmBuffer.reduce((a, b) => a + b, 0);
+                    this.latestBPM = Math.round(sum / this.bpmBuffer.length).toString();
+                    this.bpmBuffer = []; // 버퍼 비우기
+                } else {
+                    this.latestBPM = '--';
+                }
+
+                // 5초간 수집된 체온 평균 계산
+                if (this.tempBuffer.length > 0) {
+                    const sum = this.tempBuffer.reduce((a, b) => a + b, 0);
+                    this.latestTemp = (sum / this.tempBuffer.length).toFixed(1);
+                    this.tempBuffer = []; // 버퍼 비우기
+                } else {
+                    this.latestTemp = '--';
+                }
+
+                // 심박수 UI 갱신
+                this.fadeAndUpdate(this.bpmValue, () => {
+                    this.bpmValue.textContent = this.latestBPM;
+                    this.bpmValue.style.color = (this.latestBPM === '--') ? '#ccc' : '#333';
+                });
+
+                // 체온 UI 갱신
+                this.fadeAndUpdate(this.tempValue, () => {
+                    if (this.latestTemp === '--') {
+                        this.tempValue.textContent = '--';
+                        this.tempValue.style.color = '#ccc';
+                    } else {
+                        this.tempValue.textContent = Number(this.latestTemp).toFixed(1);
+                        this.tempValue.style.color = '#333';
+                    }
+                });
+
+                const now = new Date();
+                this.timestamp.textContent = `최근 업데이트: ${now.toLocaleTimeString('ko-KR')}`;
+            }
+
+            fadeAndUpdate(el, cb) {
+                el.style.opacity = '0';
+                setTimeout(() => { cb(); el.style.opacity = '1'; }, 1000);
+            }
+
+            showMeasurements() {
+                this.connectSection.style.display = 'none';
+                this.measurements.classList.add('show');
+                this.container.classList.replace('home-view', 'data-view');
+            }
+
+            disconnectDevice() {
+                this.manualDisconnect = true;
+                if (this.device) this.device.gatt.disconnect();
+                this.isConnected = false;
+                this.phoneConnStatus.classList.remove('connected');
+                location.reload(); // 리프레시하여 초기 상태로 복구
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { new HealthMonitorApp(); });
+    </script>
+</body>
+
+</html>

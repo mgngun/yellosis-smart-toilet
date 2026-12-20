@@ -1,0 +1,3352 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yellosis Care — 나의 건강 측정</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <style>
+        :root {
+            /* Yellosis Urine App Tone & Manner (Clean White + Sky Blue) */
+            --bg-outer: #F2F4F7;
+            --bg-app: #FFFFFF;
+            --surface: #FFFFFF;
+            --surface-soft: #F7F9FC;
+            --surface-pill: #F2F5F9;
+            --border: #ECEFF4;
+            --border-strong: #DFE4EC;
+
+            --ink-primary: #191F28;
+            --ink-secondary: #4E5968;
+            --ink-muted: #8B95A1;
+            --ink-placeholder: #C5CCD6;
+
+            --accent: #3196F6;
+            --accent-hover: #1E85E6;
+            --accent-soft: #EEF6FF;
+            --accent-border: #CFE6FD;
+
+            /* Metric Icon Pastel Palette (matching screenshot) */
+            --weight-bg: #F1F3F7;
+            --weight-fg: #9AA3B2;
+            --bpm-bg: #FDF0F1;
+            --bpm-fg: #E5737B;
+            --temp-bg: #FFF4E8;
+            --temp-fg: #F09B4B;
+
+            /* Status Colors (B1/B2 Red & Green dots + Blue locked accents) */
+            --status-ok: #18A058;
+            --status-ok-bg: #EDF9F2;
+            --status-err: #E04F44;
+            --status-err-bg: #FEF1F0;
+            --status-warn: #D9822B;
+            --status-warn-bg: #FFF6EC;
+
+            --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+            --radius-xl: 22px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-outer);
+            color: var(--ink-primary);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 430px;
+            height: min(850px, calc(100vh - 32px));
+            background: var(--bg-app);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ================= TOP HEADER ================= */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px 12px;
+            background: var(--bg-app);
+            flex-shrink: 0;
+            gap: 8px;
+        }
+
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--ink-primary);
+            white-space: nowrap;
+        }
+
+        .info-badge {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1.4px solid #C6CDD7;
+            color: #9AA3B2;
+            font-size: 0.68rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .board-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .board-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--status-err);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: all 0.22s ease;
+        }
+
+        .board-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--status-err);
+            flex-shrink: 0;
+            transition: background-color 0.22s ease;
+        }
+
+        .board-pill.online {
+            background: var(--status-ok-bg);
+            border-color: rgba(24, 160, 88, 0.22);
+            color: var(--status-ok);
+        }
+
+        .board-pill.online .dot {
+            background: var(--status-ok);
+            box-shadow: 0 0 0 2px rgba(24, 160, 88, 0.2);
+        }
+
+        .board-pill.reconnecting {
+            background: var(--status-warn-bg);
+            border-color: rgba(217, 130, 43, 0.22);
+            color: var(--status-warn);
+        }
+
+        .board-pill.reconnecting .dot {
+            background: var(--status-warn);
+            animation: subtleBlink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes subtleBlink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* ================= MAIN SCROLL AREA ================= */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 18px 120px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* ================= SESSION / CONNECT CARD ================= */
+        .session-banner {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 13px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .session-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .stage-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            min-width: 0;
+        }
+
+        .stage-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--status-err);
+            flex-shrink: 0;
+        }
+
+        .stage-indicator.active .stage-dot {
+            background: var(--accent);
+            box-shadow: 0 0 0 3px rgba(49, 150, 246, 0.18);
+        }
+
+        .stage-indicator.warn .stage-dot {
+            background: var(--status-warn);
+        }
+
+        .btn-xs {
+            height: 31px;
+            padding: 0 13px;
+            border-radius: 999px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #FFFFFF;
+            font-family: var(--font-sans);
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+            transition: background-color 0.18s ease;
+        }
+
+        .btn-xs:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-xs.outline {
+            background: var(--surface);
+            color: var(--ink-secondary);
+            border-color: var(--border-strong);
+        }
+
+        .btn-xs.outline:hover {
+            background: var(--surface-pill);
+            color: var(--ink-primary);
+        }
+
+        .session-sub {
+            font-size: 0.77rem;
+            line-height: 1.48;
+            color: var(--ink-secondary);
+            word-break: keep-all;
+        }
+
+        .inline-notice {
+            display: none;
+            font-size: 0.77rem;
+            line-height: 1.46;
+            color: var(--status-warn);
+            background: var(--status-warn-bg);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            word-break: keep-all;
+        }
+
+        .inline-notice.show {
+            display: block;
+        }
+
+        .inline-notice.ok {
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .inline-notice.err {
+            color: var(--status-err);
+            background: var(--status-err-bg);
+        }
+
+        /* ================= MEASUREMENT CARDS (Clean Yellosis Card Style) ================= */
+        .measurement-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 16px 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+            transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .measurement-card.is-locked {
+            border-color: var(--accent-border);
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 100%);
+            box-shadow: 0 4px 16px rgba(49, 150, 246, 0.08);
+        }
+
+        .metric-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .metric-title-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .weight-card .metric-icon {
+            background: var(--weight-bg);
+            color: var(--weight-fg);
+        }
+
+        .bpm-card .metric-icon {
+            background: var(--bpm-bg);
+            color: var(--bpm-fg);
+        }
+
+        .temp-card .metric-icon {
+            background: var(--temp-bg);
+            color: var(--temp-fg);
+        }
+
+        .measurement-label {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            letter-spacing: -0.015em;
+        }
+
+        .metric-badges {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sensor-code {
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            color: var(--ink-muted);
+        }
+
+        .lock-badge {
+            display: none;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .measurement-card.is-locked .lock-badge {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .measurement-value-container {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            min-height: 44px;
+            padding-top: 2px;
+        }
+
+        .measurement-value {
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink-primary);
+            transition: opacity 0.2s ease, color 0.2s ease;
+        }
+
+        .measurement-value.is-empty {
+            color: var(--ink-placeholder);
+        }
+
+        .measurement-value.is-live {
+            color: var(--accent);
+        }
+
+        @keyframes scaleLockBlink {
+            0% {
+                opacity: 1;
+            }
+
+            16% {
+                opacity: 0.12;
+            }
+
+            33% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.12;
+            }
+
+            66% {
+                opacity: 1;
+            }
+
+            83% {
+                opacity: 0.12;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .measurement-value.is-blinking {
+            animation: scaleLockBlink 1.3s ease-in-out 1;
+            color: var(--accent);
+        }
+
+        .measurement-unit {
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        .metric-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid #F3F5F8;
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+        }
+
+        .metric-state {
+            font-weight: 600;
+            color: var(--ink-muted);
+        }
+
+        .metric-state.ok {
+            color: var(--accent);
+        }
+
+        .metric-state.warn {
+            color: var(--status-warn);
+        }
+
+        /* 용변 전/후 체중 비교 바 */
+        .weight-compare-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 8px 11px;
+            font-size: 0.74rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .weight-compare-bar.show {
+            display: flex;
+        }
+
+        .wc-pre {
+            color: var(--ink-secondary);
+            font-weight: 600;
+        }
+
+        .wc-diff {
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .wc-diff.is-up {
+            background: var(--status-err-bg);
+            color: var(--status-err);
+        }
+
+        .wc-diff.is-flat {
+            background: var(--surface-pill);
+            color: var(--ink-secondary);
+        }
+
+        /* ================= HOME QUICK ACTIONS ================= */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            height: 46px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink-primary);
+            font-family: var(--font-sans);
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--surface-soft);
+            border-color: var(--border-strong);
+        }
+
+        .action-btn:active {
+            transform: scale(0.99);
+        }
+
+        .action-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #FFFFFF;
+        }
+
+        .action-btn.primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .count-pill {
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* ================= META BOX ================= */
+        .meta-box {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 11px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            gap: 8px;
+        }
+
+        .meta-key {
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+
+        .meta-val {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--ink-secondary);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        /* ================= COLLAPSIBLE DEBUG MONITOR ================= */
+        .debug-details {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .debug-summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--ink-secondary);
+            user-select: none;
+        }
+
+        .debug-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .debug-rx-badge {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .debug-body {
+            border-top: 1px solid var(--border);
+            padding: 10px 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .debug-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.73rem;
+        }
+
+        .debug-key {
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+
+        .debug-val {
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: var(--surface-pill);
+            color: var(--ink-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .status-chip.ok {
+            background: var(--status-ok-bg);
+            color: var(--status-ok);
+            border-color: rgba(24, 160, 88, 0.25);
+        }
+
+        .status-chip.warn {
+            background: var(--status-warn-bg);
+            color: var(--status-warn);
+            border-color: rgba(217, 130, 43, 0.25);
+        }
+
+        .status-chip.info {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent-border);
+        }
+
+        .status-chip.err {
+            background: var(--status-err-bg);
+            color: var(--status-err);
+            border-color: rgba(224, 79, 68, 0.25);
+        }
+
+        .raw-packet-box {
+            margin-top: 2px;
+            background: #191F28;
+            color: #E5EDF7;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            line-height: 1.45;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+
+        /* ================= SUBPAGE HEADER ================= */
+        .subpage-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+            margin-bottom: 2px;
+        }
+
+        .back-btn {
+            height: 33px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .back-btn:hover {
+            background: var(--surface-soft);
+            color: var(--ink-primary);
+        }
+
+        .subpage-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        /* ================= CALIBRATION VIEW ================= */
+        .cal-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .cal-live-box {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .cal-live-label {
+            font-size: 0.76rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .cal-live-val {
+            font-size: 2.55rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink-primary);
+        }
+
+        .cal-live-val span {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            margin-left: 4px;
+        }
+
+        .cal-steps {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.79rem;
+            line-height: 1.5;
+            color: var(--ink-secondary);
+            background: var(--surface-soft);
+            padding: 13px 14px;
+            border-radius: var(--radius-md);
+            word-break: keep-all;
+        }
+
+        .cal-steps li {
+            display: flex;
+            gap: 8px;
+        }
+
+        .cal-step-num {
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #FFFFFF;
+            font-size: 0.69rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        .weight-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .weight-input {
+            flex: 1;
+            height: 46px;
+            padding: 0 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-strong);
+            background: var(--surface-soft);
+            font-family: var(--font-sans);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            font-variant-numeric: tabular-nums;
+            outline: none;
+        }
+
+        .weight-input:focus {
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px rgba(49, 150, 246, 0.12);
+        }
+
+        .weight-unit-box {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            padding-right: 4px;
+        }
+
+        .cal-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .cal-done-btn {
+            width: 100%;
+            height: 48px;
+            border-radius: var(--radius-md);
+            border: none;
+            background: var(--accent);
+            color: #FFFFFF;
+            font-family: var(--font-sans);
+            font-size: 0.93rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .cal-done-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        /* ================= HISTORY & TRASH VIEW ================= */
+        .seg-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--surface-pill);
+            border-radius: 12px;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .seg-tab {
+            height: 35px;
+            border: none;
+            background: transparent;
+            border-radius: 9px;
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.16s ease;
+        }
+
+        .seg-tab.active {
+            background: var(--surface);
+            color: var(--accent);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        .trash-info-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--status-warn-bg);
+            color: var(--status-warn);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 0.74rem;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+
+        .trash-info-bar.show {
+            display: flex;
+        }
+
+        .empty-trash-btn {
+            border: 1px solid rgba(224, 79, 68, 0.3);
+            background: #FFFFFF;
+            color: var(--status-err);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-family: var(--font-sans);
+            font-size: 0.71rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .history-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 13px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .history-card.is-latest {
+            background: #F7FBFF;
+            border-color: var(--accent-border);
+        }
+
+        .history-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .history-date {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        .latest-tag {
+            font-size: 0.67rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .badge-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .type-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--surface-pill);
+            color: var(--ink-secondary);
+        }
+
+        .refined-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--status-ok-bg);
+            color: var(--status-ok);
+        }
+
+        .h-sub-delta {
+            margin-top: 3px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .delta-up {
+            color: var(--status-err);
+        }
+
+        .delta-down {
+            color: var(--accent);
+        }
+
+        .delta-flat {
+            color: var(--ink-muted);
+        }
+
+        .history-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .history-submeta {
+            font-family: var(--font-mono);
+            font-size: 0.67rem;
+            color: var(--ink-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .trash-remain-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--status-warn-bg);
+            color: var(--status-warn);
+        }
+
+        .history-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .h-metric {
+            background: var(--surface-soft);
+            border-radius: 11px;
+            padding: 9px 8px;
+            text-align: center;
+        }
+
+        .history-card.is-latest .h-metric {
+            background: #FFFFFF;
+            border: 1px solid #E5F0FD;
+        }
+
+        .h-metric-label {
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+            margin-bottom: 3px;
+        }
+
+        .h-metric-val {
+            font-size: 0.94rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink-primary);
+        }
+
+        .h-metric-unit {
+            font-size: 0.69rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            margin-left: 2px;
+        }
+
+        .history-card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .mini-btn {
+            height: 29px;
+            padding: 0 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--ink-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.73rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover {
+            background: var(--surface-soft);
+        }
+
+        .mini-btn.danger {
+            color: var(--status-err);
+            border-color: rgba(224, 79, 68, 0.25);
+        }
+
+        .mini-btn.danger:hover {
+            background: var(--status-err-bg);
+        }
+
+        .mini-btn.restore {
+            color: var(--accent);
+            border-color: var(--accent-border);
+            background: var(--accent-soft);
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 8px;
+            padding: 36px 16px;
+            color: var(--ink-muted);
+            font-size: 0.84rem;
+            line-height: 1.5;
+            background: var(--surface-soft);
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-lg);
+        }
+
+        /* ================= PAGINATION (<< < 1/N > >>) ================= */
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .page-btn {
+            min-width: 36px;
+            height: 34px;
+            padding: 0 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink-primary);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: var(--accent);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            min-width: 64px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        /* ================= FLOATING PILL BOTTOM NAV (Signature Urine App Style) ================= */
+        .floating-nav-wrap {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            bottom: 8px;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 15;
+        }
+
+        .app-footer {
+            pointer-events: none;
+            text-align: center;
+            font-size: 0.76rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ink-secondary);
+            line-height: 1.2;
+            padding: 1px 0 2px;
+        }
+
+        .tab-bar {
+            pointer-events: auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 6px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid #EEF1F6;
+            border-radius: 999px;
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.09);
+        }
+
+        .tab-item {
+            background: transparent;
+            border: none;
+            font-family: var(--font-sans);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 7px 4px;
+            border-radius: 999px;
+            color: var(--ink-secondary);
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .tab-item:hover {
+            background: var(--surface-soft);
+        }
+
+        .tab-item.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .tab-label {
+            font-size: 0.71rem;
+            letter-spacing: -0.01em;
+        }
+
+        /* ================= TOAST ================= */
+        .proto-toast {
+            position: absolute;
+            left: 50%;
+            bottom: 102px;
+            transform: translateX(-50%) translateY(8px);
+            background: rgba(25, 31, 40, 0.92);
+            color: #FFFFFF;
+            font-size: 0.77rem;
+            padding: 9px 15px;
+            border-radius: 999px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 25;
+        }
+
+        .proto-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+                background: var(--bg-app);
+                align-items: stretch;
+            }
+
+            .container {
+                max-width: 100%;
+                height: 100dvh;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .floating-nav-wrap {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- HEADER: Yellosis Clean Style + B1/B2 Red/Green Pills -->
+        <header class="header">
+            <div class="header-title-wrap">
+                <span class="brand-title">나의 건강 측정</span>
+                <span class="info-badge" title="Yellosis Smart Toilet Monitor">i</span>
+            </div>
+
+            <div class="board-badges" role="status" aria-live="polite">
+                <div class="board-pill" id="b1Pill" title="Board 1 (발판 체중계)">
+                    <span class="dot"></span>
+                    <span>B1 발판</span>
+                </div>
+                <div class="board-pill" id="b2Pill" title="Board 2 (스마트 토일렛)">
+                    <span class="dot"></span>
+                    <span>B2 변좌</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- ==================== 1. HOME / LIVE MEASUREMENT VIEW ==================== -->
+            <section class="view-section active" id="homeView">
+                <div class="session-banner">
+                    <div class="session-top">
+                        <div class="stage-indicator" id="stageIndicator">
+                            <span class="stage-dot"></span>
+                            <span id="stageText">미연결 · 기기 대기 중</span>
+                        </div>
+                        <button class="btn-xs" id="bleToggleBtn" type="button">기기 연결</button>
+                    </div>
+                    <div class="session-sub" id="sessionSubText">
+                        최초 1회 [기기 연결]로 Board2(HealthMonitor)를 연결하면, 이후 휴대폰이 가까이 있을 때 자동으로 연결됩니다.
+                    </div>
+                    <div class="inline-notice" id="homeNotice"></div>
+                </div>
+
+                <!-- 1. 체중 카드 (발판 승강 시 가장 먼저 표시) -->
+                <div class="measurement-card weight-card" id="weightCard">
+                    <div class="metric-header">
+                        <div class="metric-title-wrap">
+                            <span class="metric-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="16" rx="3" />
+                                    <path d="M8 9h8" />
+                                    <path d="M12 9v3" />
+                                </svg>
+                            </span>
+                            <span class="measurement-label">체중</span>
+                        </div>
+                        <div class="metric-badges">
+                            <span class="lock-badge" id="weightLockBadge">고정값</span>
+                            <span class="sensor-code">B1 · HX711</span>
+                        </div>
+                    </div>
+
+                    <div class="measurement-value-container">
+                        <div class="measurement-value is-empty" id="weightValue">--</div>
+                        <div class="measurement-unit">kg</div>
+                    </div>
+
+                    <div class="weight-compare-bar" id="weightCompareBar">
+                        <span class="wc-pre" id="weightComparePre">용변 전 -- kg</span>
+                        <span class="wc-diff" id="weightCompareDiff">변화 --</span>
+                    </div>
+
+                    <div class="metric-foot">
+                        <span>5초 이내 안정화 확정 · 백그라운드 정밀 보정</span>
+                        <span class="metric-state" id="weightState">발판 대기</span>
+                    </div>
+                </div>
+
+                <!-- 2. 심박수 카드 -->
+                <div class="measurement-card bpm-card" id="bpmCard">
+                    <div class="metric-header">
+                        <div class="metric-title-wrap">
+                            <span class="metric-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                                    <path
+                                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                                </svg>
+                            </span>
+                            <span class="measurement-label">심박수</span>
+                        </div>
+                        <div class="metric-badges">
+                            <span class="lock-badge">고정값</span>
+                            <span class="sensor-code">MAX30102 · 5s</span>
+                        </div>
+                    </div>
+
+                    <div class="measurement-value-container">
+                        <div class="measurement-value is-empty" id="bpmValue">--</div>
+                        <div class="measurement-unit">bpm</div>
+                    </div>
+
+                    <div class="metric-foot">
+                        <span>안정 시 참고 60–100 bpm</span>
+                        <span class="metric-state" id="bpmState">착좌 대기</span>
+                    </div>
+                </div>
+
+                <!-- 3. 체온 카드 -->
+                <div class="measurement-card temp-card" id="tempCard">
+                    <div class="metric-header">
+                        <div class="metric-title-wrap">
+                            <span class="metric-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" />
+                                </svg>
+                            </span>
+                            <span class="measurement-label">체온</span>
+                        </div>
+                        <div class="metric-badges">
+                            <span class="lock-badge">고정값</span>
+                            <span class="sensor-code">MLX90614 · IR</span>
+                        </div>
+                    </div>
+
+                    <div class="measurement-value-container">
+                        <div class="measurement-value is-empty" id="tempValue">--</div>
+                        <div class="measurement-unit">°C</div>
+                    </div>
+
+                    <div class="metric-foot">
+                        <span>비접촉 측정 · 참고 36.0–37.5°C</span>
+                        <span class="metric-state" id="tempState">착좌 대기</span>
+                    </div>
+                </div>
+
+                <!-- 홈 화면 주요 액션 버튼: 체중 보정 / 히스토리 보기 -->
+                <div class="action-grid">
+                    <button class="action-btn" id="openCalBtn" type="button">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 8v8" />
+                            <path d="M8 12h8" />
+                        </svg>
+                        <span>체중 보정</span>
+                    </button>
+                    <button class="action-btn" id="openHistoryBtn" type="button">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span>히스토리 보기</span>
+                        <span class="count-pill" id="homeHistoryCount">0</span>
+                    </button>
+                </div>
+
+                <!-- 상태 / 자동 저장 정보 -->
+                <div class="meta-box">
+                    <div class="meta-row">
+                        <span class="meta-key">최근 업데이트</span>
+                        <span class="meta-val" id="timestamp">--</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-key">로컬 자동 저장</span>
+                        <span class="meta-val" id="saveStatusText">측정 완료 시 체중·심박·체온 자동 저장</span>
+                    </div>
+                </div>
+
+                <!-- 접이식 실시간 BLE 패킷·센서 진단 모니터 -->
+                <details class="debug-details">
+                    <summary class="debug-summary">
+                        <span>실시간 센서 · BLE 패킷 모니터</span>
+                        <span class="debug-rx-badge" id="rxCountText">Rx #0</span>
+                    </summary>
+                    <div class="debug-body">
+                        <div class="debug-row">
+                            <span class="debug-key">보드 상태 / 착좌</span>
+                            <span class="debug-val">
+                                <span class="status-chip" id="rawStateChip">STANDBY</span>
+                                <span id="rawSeatText">Seat:OFF</span>
+                            </span>
+                        </div>
+                        <div class="debug-row">
+                            <span class="debug-key">체중 실시간 (W / WL)</span>
+                            <span class="debug-val" id="rawWeightText">- (WL:0)</span>
+                        </div>
+                        <div class="debug-row">
+                            <span class="debug-key">PPG 상태 (BS / BPM)</span>
+                            <span class="debug-val">
+                                <span class="status-chip" id="rawPpgChip">IDLE</span>
+                                <span id="rawBpmText">- bpm</span>
+                            </span>
+                        </div>
+                        <div class="debug-row">
+                            <span class="debug-key">PPG 원시 IR 값</span>
+                            <span class="debug-val" id="rawIrText">-</span>
+                        </div>
+                        <div class="debug-row">
+                            <span class="debug-key">체온 실시간 (T)</span>
+                            <span class="debug-val" id="rawTempText">NO_TOUCH</span>
+                        </div>
+                        <div class="raw-packet-box" id="rawPacketText">수신된 BLE 패킷 없음</div>
+                    </div>
+                </details>
+            </section>
+
+            <!-- ==================== 2. WEIGHT CALIBRATION VIEW ==================== -->
+            <section class="view-section" id="calView">
+                <div class="subpage-header">
+                    <button class="back-btn" id="calBackBtn" type="button">← 홈</button>
+                    <h2 class="subpage-title">체중 보정</h2>
+                    <span style="width:52px;"></span>
+                </div>
+
+                <div class="cal-card">
+                    <div class="cal-live-box">
+                        <div class="cal-live-label" id="calConnLabel">발판 실시간 측정값</div>
+                        <div class="cal-live-val" id="calLiveWeight">--.-<span>kg</span></div>
+                    </div>
+
+                    <ol class="cal-steps">
+                        <li><span class="cal-step-num">1</span><span>알고 있는 무게의 물건을 발판 위에 올리거나, 본인 체중을 알고 있다면 발판 위에
+                                올라서세요.</span></li>
+                        <li><span class="cal-step-num">2</span><span>아래에 실제 무게(kg)를 입력하고 <strong>보정하기</strong> 버튼을
+                                누르세요.</span></li>
+                        <li><span class="cal-step-num">3</span><span>보정이 완료되면 <strong>보정 완료</strong> 버튼을 눌러 홈 화면으로
+                                돌아갑니다.</span></li>
+                    </ol>
+
+                    <div class="input-group">
+                        <label class="input-label" for="knownWeightInput">실제 무게 입력 (kg)</label>
+                        <div class="weight-input-row">
+                            <input type="number" id="knownWeightInput" class="weight-input" placeholder="예: 65.0"
+                                step="0.1" min="0.5" max="250" inputmode="decimal">
+                            <span class="weight-unit-box">kg</span>
+                        </div>
+                    </div>
+
+                    <div class="cal-btn-row">
+                        <button class="action-btn" id="tareBtn" type="button">영점 맞추기 (0kg)</button>
+                        <button class="action-btn primary" id="applyCalBtn" type="button">보정하기</button>
+                    </div>
+
+                    <div class="inline-notice" id="calNotice"></div>
+                </div>
+
+                <button class="cal-done-btn" id="calDoneBtn" type="button">보정 완료 (홈으로 복귀)</button>
+            </section>
+
+            <!-- ==================== 3. HISTORY & TRASH VIEW ==================== -->
+            <section class="view-section" id="historyView">
+                <div class="subpage-header">
+                    <button class="back-btn" id="historyBackBtn" type="button">← 홈</button>
+                    <h2 class="subpage-title">측정 히스토리</h2>
+                    <button class="btn-xs outline" id="exportCsvBtn" type="button">CSV 저장</button>
+                </div>
+
+                <div class="seg-tabs" role="tablist">
+                    <button class="seg-tab active" id="tabHistory" type="button" role="tab" aria-selected="true">
+                        <span>저장 기록</span>
+                        <span class="count-pill" id="historyTabCount">0</span>
+                    </button>
+                    <button class="seg-tab" id="tabTrash" type="button" role="tab" aria-selected="false">
+                        <span>휴지통 (7일)</span>
+                        <span class="count-pill" id="trashTabCount">0</span>
+                    </button>
+                </div>
+
+                <div class="trash-info-bar" id="trashInfoBar">
+                    <span>삭제된 기록은 일주일(7일) 보관 후 자동 영구 삭제됩니다.</span>
+                    <button class="empty-trash-btn" id="emptyTrashBtn" type="button">휴지통 비우기</button>
+                </div>
+
+                <div class="history-list" id="historyList"></div>
+
+                <!-- 페이지네이션: 처음으로(<<), 이전(<), 현재/전체, 다음(>), 마지막으로(>>) -->
+                <div class="pagination-bar" id="paginationBar">
+                    <button class="page-btn" id="pageFirstBtn" type="button" title="처음으로">&lt;&lt;</button>
+                    <button class="page-btn" id="pagePrevBtn" type="button" title="이전 페이지">&lt;</button>
+                    <span class="page-info" id="pageInfoText">1 / 1</span>
+                    <button class="page-btn" id="pageNextBtn" type="button" title="다음 페이지">&gt;</button>
+                    <button class="page-btn" id="pageLastBtn" type="button" title="마지막으로">&gt;&gt;</button>
+                </div>
+            </section>
+        </main>
+
+        <div class="proto-toast" id="protoToast" role="status" aria-live="polite"></div>
+
+        <!-- Floating Pill Bottom Navigation Bar -->
+        <div class="floating-nav-wrap">
+            <nav class="tab-bar" aria-label="앱 메뉴">
+                <button class="tab-item active" id="navHome" type="button" aria-current="page">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 10.5 12 3l9 7.5" />
+                        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+                    </svg>
+                    <span class="tab-label">홈</span>
+                </button>
+                <button class="tab-item" id="navCal" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3" />
+                        <path d="M8 9h8" />
+                        <path d="M12 9v3" />
+                    </svg>
+                    <span class="tab-label">체중 보정</span>
+                </button>
+                <button class="tab-item" id="navHistory" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="18" rx="2" />
+                        <path d="M8 8h8" />
+                        <path d="M8 12h8" />
+                        <path d="M8 16h5" />
+                    </svg>
+                    <span class="tab-label">히스토리</span>
+                </button>
+            </nav>
+            <footer class="app-footer">Yellosis Inc. ©</footer>
+        </div>
+    </div>
+
+    <script>
+        class SmartToiletApp {
+            constructor() {
+                this.SERVICE_UUID = "0000fff0-0000-1000-8000-00805f9b34fb";
+                this.CHARACTERISTIC_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+
+                this.HISTORY_KEY = "yellosis_health_history_v1";
+                this.TRASH_KEY = "yellosis_health_trash_v1";
+                this.TRASH_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 일주일 (7일)
+                this.PAGE_SIZE = 5;
+                this.SIGNIFICANT_REFINE_KG = 0.20; // 백그라운드 정밀 안정화 갱신 기준
+
+                // BLE 상태
+                this.device = null;
+                this.characteristic = null;
+                this.isConnected = false;
+                this.isReconnecting = false;
+                this.isConnectAttemptActive = false;
+                this.manualDisconnect = false;
+                this.b1Connected = false;
+                this.reconnectTimer = null;
+                this.watchAbort = null;
+                this._onDisconnected = () => this.handleDisconnection();
+                this._onDataReceived = (e) => this.handleDataReceived(e);
+
+                // 현재 뷰 및 히스토리 UI 상태
+                this.activeView = "home"; // home | cal | history
+                this.historySubTab = "history"; // history | trash
+                this.currentPage = 1;
+
+                // 세션 & 측정 상태
+                this.boardState = "STANDBY";
+                this.lastBoardState = "STANDBY";
+                this.rxPacketCount = 0;
+
+                this.displayWeight = null;
+                this.weightLocked = false;
+                this.weightBlinkTimer = null;
+                this.liveCalWeight = null;
+                this.weighStartClientMs = null;
+                this.weightStabilizeSec = null;
+                this.weightRefined = false;
+
+                // 용변 후 재측정 체중 (ST:DONE에서 발판 재승강 시 측정·고정)
+                this.postWeight = null;
+                this.postWeightLocked = false;
+                this.currentSessionRecordId = null;
+
+                this.displayBpm = null;
+                this.bpmLocked = false;
+                this.displayTemp = null;
+                this.tempLocked = false;
+                this.seatStartClientMs = null;
+
+                // 5초 리프레쉬용 슬라이딩 버퍼 (착좌 중 실시간 표시)
+                this.bpm5sBuffer = [];
+                this.temp5sBuffer = [];
+                this.bpmFirstShown = false;
+                this.tempFirstShown = false;
+
+                // 세션 전체 백업 버퍼 (이석 직전 끊김 대비)
+                this.sessionBpmAll = [];
+                this.sessionTempAll = [];
+                this.sessionSaved = false;
+
+                // 보정 상태
+                this.calWaiting = false;
+                this.calTimeoutTimer = null;
+                this.toastTimer = null;
+
+                this.initElements();
+                this.bindEvents();
+                this.purgeExpiredTrash();
+                this.updateHistoryCounts();
+                this.hydrateSaveStatusFromHistory();
+
+                // 5초 주기 심박/체온 평균 표시 리프레쉬
+                setInterval(() => this.refreshBio5Sec(), 5000);
+
+                // 페이지 로드 시 기존 승인 기기 자동 연결 스탠바이
+                setTimeout(() => this.autoConnectIfPossible(), 400);
+            }
+
+            initElements() {
+                this.b1Pill = document.getElementById("b1Pill");
+                this.b2Pill = document.getElementById("b2Pill");
+
+                this.homeView = document.getElementById("homeView");
+                this.calView = document.getElementById("calView");
+                this.historyView = document.getElementById("historyView");
+
+                this.navHome = document.getElementById("navHome");
+                this.navCal = document.getElementById("navCal");
+                this.navHistory = document.getElementById("navHistory");
+
+                this.stageIndicator = document.getElementById("stageIndicator");
+                this.stageText = document.getElementById("stageText");
+                this.sessionSubText = document.getElementById("sessionSubText");
+                this.bleToggleBtn = document.getElementById("bleToggleBtn");
+                this.homeNotice = document.getElementById("homeNotice");
+
+                this.weightCard = document.getElementById("weightCard");
+                this.weightLockBadge = document.getElementById("weightLockBadge");
+                this.weightValue = document.getElementById("weightValue");
+                this.weightState = document.getElementById("weightState");
+                this.weightCompareBar = document.getElementById("weightCompareBar");
+                this.weightComparePre = document.getElementById("weightComparePre");
+                this.weightCompareDiff = document.getElementById("weightCompareDiff");
+
+                this.bpmCard = document.getElementById("bpmCard");
+                this.bpmValue = document.getElementById("bpmValue");
+                this.bpmState = document.getElementById("bpmState");
+
+                this.tempCard = document.getElementById("tempCard");
+                this.tempValue = document.getElementById("tempValue");
+                this.tempState = document.getElementById("tempState");
+
+                this.openCalBtn = document.getElementById("openCalBtn");
+                this.openHistoryBtn = document.getElementById("openHistoryBtn");
+                this.homeHistoryCount = document.getElementById("homeHistoryCount");
+                this.timestampEl = document.getElementById("timestamp");
+                this.saveStatusText = document.getElementById("saveStatusText");
+
+                // 실시간 디버그 모니터 요소
+                this.rxCountText = document.getElementById("rxCountText");
+                this.rawStateChip = document.getElementById("rawStateChip");
+                this.rawSeatText = document.getElementById("rawSeatText");
+                this.rawWeightText = document.getElementById("rawWeightText");
+                this.rawPpgChip = document.getElementById("rawPpgChip");
+                this.rawBpmText = document.getElementById("rawBpmText");
+                this.rawIrText = document.getElementById("rawIrText");
+                this.rawTempText = document.getElementById("rawTempText");
+                this.rawPacketText = document.getElementById("rawPacketText");
+
+                this.calBackBtn = document.getElementById("calBackBtn");
+                this.calConnLabel = document.getElementById("calConnLabel");
+                this.calLiveWeightEl = document.getElementById("calLiveWeight");
+                this.knownWeightInput = document.getElementById("knownWeightInput");
+                this.tareBtn = document.getElementById("tareBtn");
+                this.applyCalBtn = document.getElementById("applyCalBtn");
+                this.calNotice = document.getElementById("calNotice");
+                this.calDoneBtn = document.getElementById("calDoneBtn");
+
+                this.historyBackBtn = document.getElementById("historyBackBtn");
+                this.exportCsvBtn = document.getElementById("exportCsvBtn");
+                this.tabHistory = document.getElementById("tabHistory");
+                this.tabTrash = document.getElementById("tabTrash");
+                this.historyTabCount = document.getElementById("historyTabCount");
+                this.trashTabCount = document.getElementById("trashTabCount");
+                this.trashInfoBar = document.getElementById("trashInfoBar");
+                this.emptyTrashBtn = document.getElementById("emptyTrashBtn");
+                this.historyList = document.getElementById("historyList");
+                this.pageFirstBtn = document.getElementById("pageFirstBtn");
+                this.pagePrevBtn = document.getElementById("pagePrevBtn");
+                this.pageInfoText = document.getElementById("pageInfoText");
+                this.pageNextBtn = document.getElementById("pageNextBtn");
+                this.pageLastBtn = document.getElementById("pageLastBtn");
+
+                this.protoToast = document.getElementById("protoToast");
+            }
+
+            bindEvents() {
+                this.bleToggleBtn.addEventListener("click", () => {
+                    if (this.isConnected) this.disconnectDevice();
+                    else this.connectToDevice();
+                });
+
+                this.openCalBtn.addEventListener("click", () => this.switchView("cal"));
+                this.openHistoryBtn.addEventListener("click", () => this.switchView("history"));
+                this.calBackBtn.addEventListener("click", () => this.finishCalibration());
+                this.calDoneBtn.addEventListener("click", () => this.finishCalibration());
+                this.historyBackBtn.addEventListener("click", () => this.switchView("home"));
+                this.exportCsvBtn.addEventListener("click", () => this.exportHistoryCsv());
+
+                this.navHome.addEventListener("click", () => {
+                    if (this.activeView === "cal") this.finishCalibration();
+                    else this.switchView("home");
+                });
+                this.navCal.addEventListener("click", () => this.switchView("cal"));
+                this.navHistory.addEventListener("click", () => {
+                    if (this.activeView === "cal") this.sendBleCommand("CAL_END");
+                    this.switchView("history");
+                });
+
+                this.applyCalBtn.addEventListener("click", () => this.submitCalibration());
+                this.tareBtn.addEventListener("click", () => this.submitTare());
+
+                this.tabHistory.addEventListener("click", () => {
+                    this.historySubTab = "history";
+                    this.currentPage = 1;
+                    this.renderHistoryView();
+                });
+                this.tabTrash.addEventListener("click", () => {
+                    this.historySubTab = "trash";
+                    this.currentPage = 1;
+                    this.purgeExpiredTrash();
+                    this.renderHistoryView();
+                });
+                this.emptyTrashBtn.addEventListener("click", () => this.emptyTrash());
+
+                this.pageFirstBtn.addEventListener("click", () => this.goToPage(1));
+                this.pagePrevBtn.addEventListener("click", () => this.goToPage(this.currentPage - 1));
+                this.pageNextBtn.addEventListener("click", () => this.goToPage(this.currentPage + 1));
+                this.pageLastBtn.addEventListener("click", () => this.goToPage(this.getTotalPages()));
+
+                // 화면 잠금 해제 / 앱 복귀 시 자동 재연결 즉시 재개
+                document.addEventListener("visibilitychange", () => {
+                    if (document.visibilityState === "visible" && this.device && !this.isConnected && !this.manualDisconnect) {
+                        this.restartWatchAndPoll();
+                    }
+                });
+            }
+
+            // ================================================================
+            //  VIEW SWITCHING
+            // ================================================================
+            switchView(view) {
+                this.activeView = view;
+                this.homeView.classList.toggle("active", view === "home");
+                this.calView.classList.toggle("active", view === "cal");
+                this.historyView.classList.toggle("active", view === "history");
+
+                this.navHome.classList.toggle("active", view === "home");
+                this.navCal.classList.toggle("active", view === "cal");
+                this.navHistory.classList.toggle("active", view === "history");
+
+                if (view === "cal") {
+                    this.enterCalibrationView();
+                } else if (view === "history") {
+                    this.purgeExpiredTrash();
+                    this.currentPage = 1;
+                    this.renderHistoryView();
+                }
+            }
+
+            showToast(message) {
+                this.protoToast.textContent = message;
+                this.protoToast.classList.add("show");
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => {
+                    this.protoToast.classList.remove("show");
+                }, 2400);
+            }
+
+            setNotice(el, message, type = "") {
+                if (!message) {
+                    el.className = "inline-notice";
+                    el.textContent = "";
+                    return;
+                }
+                el.className = `inline-notice show ${type}`.trim();
+                el.textContent = message;
+            }
+
+            // ================================================================
+            //  B1 / B2 STATUS BADGES
+            // ================================================================
+            updateBoardBadges() {
+                this.b1Pill.classList.toggle("online", this.isConnected && this.b1Connected);
+
+                this.b2Pill.classList.remove("online", "reconnecting");
+                if (this.isConnected) {
+                    this.b2Pill.classList.add("online");
+                    this.bleToggleBtn.textContent = "연결 끊기";
+                    this.bleToggleBtn.classList.add("outline");
+                } else if (this.isReconnecting) {
+                    this.b2Pill.classList.add("reconnecting");
+                    this.bleToggleBtn.textContent = "기기 연결";
+                    this.bleToggleBtn.classList.remove("outline");
+                } else {
+                    this.bleToggleBtn.textContent = "기기 연결";
+                    this.bleToggleBtn.classList.remove("outline");
+                }
+            }
+
+            setStageUI(mode, title, subText) {
+                this.stageIndicator.classList.remove("active", "warn");
+                if (mode === "active") this.stageIndicator.classList.add("active");
+                else if (mode === "warn") this.stageIndicator.classList.add("warn");
+                this.stageText.textContent = title;
+                if (subText !== undefined) this.sessionSubText.textContent = subText;
+            }
+
+            // ================================================================
+            //  WEB BLUETOOTH CONNECTION & AUTO-RECONNECT
+            // ================================================================
+            async connectToDevice() {
+                this.setNotice(this.homeNotice, "");
+
+                if (!navigator.bluetooth) {
+                    this.setNotice(
+                        this.homeNotice,
+                        "이 브라우저는 Web Bluetooth를 지원하지 않습니다. HTTPS 환경의 Chrome 또는 Edge에서 열어주세요.",
+                        "err"
+                    );
+                    return;
+                }
+
+                // 기존 백그라운드 재연결/광고감시 중지 (Android Chrome 검색창 충돌 방지)
+                clearTimeout(this.reconnectTimer);
+                this.stopWatchingAdvertisements();
+                this.isReconnecting = false;
+                this.isConnectAttemptActive = false;
+
+                try {
+                    const selected = await navigator.bluetooth.requestDevice({
+                        filters: [{ name: "HealthMonitor" }],
+                        optionalServices: [this.SERVICE_UUID]
+                    });
+
+                    if (this.device) {
+                        this.device.removeEventListener("gattserverdisconnected", this._onDisconnected);
+                    }
+                    this.device = selected;
+                    this.device.addEventListener("gattserverdisconnected", this._onDisconnected);
+
+                    this.manualDisconnect = false;
+                    await this.performConnection();
+                } catch (error) {
+                    if (error && error.name !== "NotFoundError") {
+                        console.error("BLE 연결 오류:", error);
+                        this.setNotice(
+                            this.homeNotice,
+                            "HealthMonitor 연결에 실패했습니다. Board2 전원과 휴대폰 블루투스 상태를 확인해 주세요.",
+                            "err"
+                        );
+                    }
+                    // 기존 승인 기기가 있고 수동 해제가 아니라면 자동 재연결 재개
+                    if (this.device && !this.isConnected && !this.manualDisconnect) {
+                        this.startReconnectLoop();
+                    }
+                }
+            }
+
+            async autoConnectIfPossible() {
+                try {
+                    if (navigator.bluetooth && navigator.bluetooth.getDevices) {
+                        const devices = await navigator.bluetooth.getDevices();
+                        const myDevice = devices.find((d) => d.name === "HealthMonitor");
+                        if (myDevice) {
+                            this.device = myDevice;
+                            this.device.removeEventListener("gattserverdisconnected", this._onDisconnected);
+                            this.device.addEventListener("gattserverdisconnected", this._onDisconnected);
+                            this.manualDisconnect = false;
+                            this.setStageUI(
+                                "warn",
+                                "자동 연결 중 (HealthMonitor 탐색)",
+                                "Board2(HealthMonitor)가 가까이 있으면 자동으로 연결됩니다."
+                            );
+                            this.startReconnectLoop();
+                        }
+                    }
+                } catch (e) {
+                    console.warn("자동 연결 확인 불가:", e);
+                }
+            }
+
+            async performConnection() {
+                const server = await this.device.gatt.connect();
+                const service = await server.getPrimaryService(this.SERVICE_UUID);
+                const char = await service.getCharacteristic(this.CHARACTERISTIC_UUID);
+
+                // 재연결 시 리스너 중복 등록 방지
+                if (this.characteristic) {
+                    try {
+                        this.characteristic.removeEventListener("characteristicvaluechanged", this._onDataReceived);
+                    } catch (_) { }
+                }
+                this.characteristic = char;
+                this.characteristic.removeEventListener("characteristicvaluechanged", this._onDataReceived);
+                this.characteristic.addEventListener("characteristicvaluechanged", this._onDataReceived);
+                await this.characteristic.startNotifications();
+
+                this.isConnected = true;
+                this.isReconnecting = false;
+                this.isConnectAttemptActive = false;
+                clearTimeout(this.reconnectTimer);
+                this.stopWatchingAdvertisements();
+                this.updateBoardBadges();
+                this.setNotice(this.homeNotice, "");
+                this.setStageUI("active", "HealthMonitor 연결됨", "센서 신호를 수신하고 있습니다.");
+
+                if (this.activeView === "cal") {
+                    await this.sendBleCommand("CAL_START");
+                } else {
+                    await this.sendBleCommand("PING");
+                }
+            }
+
+            stopWatchingAdvertisements() {
+                if (this.watchAbort) {
+                    try { this.watchAbort.abort(); } catch (_) { }
+                    this.watchAbort = null;
+                }
+                if (this.device && this._onAdvReceived) {
+                    this.device.removeEventListener("advertisementreceived", this._onAdvReceived);
+                }
+            }
+
+            async startWatchingAdvertisements() {
+                if (!this.device || !this.device.watchAdvertisements || this.isConnected || this.manualDisconnect) return;
+                this.stopWatchingAdvertisements();
+
+                try {
+                    this.watchAbort = new AbortController();
+                    this._onAdvReceived = () => {
+                        if (!this.isConnected && !this.manualDisconnect) {
+                            this.stopWatchingAdvertisements();
+                            this.tryConnectWithTimeout();
+                        }
+                    };
+                    this.device.addEventListener("advertisementreceived", this._onAdvReceived, { once: true });
+                    await this.device.watchAdvertisements({ signal: this.watchAbort.signal });
+                } catch (_) {
+                    // watchAdvertisements 미지원 시 폴링 폴백
+                }
+            }
+
+            async tryConnectWithTimeout() {
+                if (this.manualDisconnect || this.isConnected || !this.device || this.isConnectAttemptActive) return;
+                this.isConnectAttemptActive = true;
+                try {
+                    if (!this.device.gatt.connected) {
+                        await Promise.race([
+                            this.performConnection(),
+                            new Promise((_, reject) => setTimeout(() => reject(new Error("connect_timeout")), 4000))
+                        ]);
+                    }
+                } catch (_) {
+                    // 대기 중
+                } finally {
+                    this.isConnectAttemptActive = false;
+                }
+            }
+
+            restartWatchAndPoll() {
+                clearTimeout(this.reconnectTimer);
+                this.isReconnecting = true;
+                this.updateBoardBadges();
+                this.startWatchingAdvertisements();
+                this.checkAndConnect();
+            }
+
+            startReconnectLoop() {
+                if (this.isReconnecting || this.isConnected || this.manualDisconnect) return;
+                this.isReconnecting = true;
+                this.updateBoardBadges();
+                this.startWatchingAdvertisements();
+                this.checkAndConnect();
+            }
+
+            async checkAndConnect() {
+                if (this.manualDisconnect || this.isConnected) {
+                    this.isReconnecting = false;
+                    this.stopWatchingAdvertisements();
+                    this.updateBoardBadges();
+                    return;
+                }
+
+                await this.tryConnectWithTimeout();
+
+                if (!this.isConnected && !this.manualDisconnect) {
+                    if (!this.watchAbort) this.startWatchingAdvertisements();
+                    this.reconnectTimer = setTimeout(() => this.checkAndConnect(), 2000);
+                }
+            }
+
+            handleDisconnection() {
+                this.isConnected = false;
+                this.isConnectAttemptActive = false;
+                this.b1Connected = false;
+                if (this.characteristic) {
+                    try {
+                        this.characteristic.removeEventListener("characteristicvaluechanged", this._onDataReceived);
+                    } catch (_) { }
+                    this.characteristic = null;
+                }
+
+                if (this.boardState === "SEATED" && !this.sessionSaved) {
+                    this.finalizeSessionFromBackup();
+                }
+
+                if (!this.manualDisconnect) {
+                    const hasLockedAny = this.weightLocked || this.bpmLocked || this.tempLocked;
+                    this.setStageUI(
+                        "warn",
+                        hasLockedAny ? "측정 결정값 유지 · 절전 대기" : "기기 절전 · 자동 재연결 대기",
+                        hasLockedAny
+                            ? "Board1·Board2가 절전 상태로 전환되었습니다. 결정값을 유지하며 다음 측정을 대기합니다."
+                            : "발판에 올라서거나 착좌하면 자동으로 다시 연결됩니다."
+                    );
+                    this.restartWatchAndPoll();
+                } else {
+                    this.isReconnecting = false;
+                    this.stopWatchingAdvertisements();
+                    this.setStageUI("idle", "연결 해제됨", "다시 측정하려면 기기를 연결해 주세요.");
+                }
+                this.updateBoardBadges();
+                this.updateCalUIState();
+            }
+
+            disconnectDevice() {
+                this.manualDisconnect = true;
+                clearTimeout(this.reconnectTimer);
+                this.stopWatchingAdvertisements();
+                this.isReconnecting = false;
+                this.isConnectAttemptActive = false;
+                if (this.device && this.device.gatt.connected) {
+                    this.device.gatt.disconnect();
+                }
+                this.isConnected = false;
+                this.b1Connected = false;
+                this.updateBoardBadges();
+                this.setStageUI("idle", "연결 끊김", "다시 측정하려면 [기기 연결] 버튼을 눌러주세요.");
+                this.showToast("기기 연결을 해제했습니다.");
+            }
+
+            async sendBleCommand(cmd) {
+                if (!this.isConnected || !this.characteristic) return false;
+                try {
+                    const bytes = new TextEncoder().encode(cmd);
+                    if (this.characteristic.writeValueWithResponse) {
+                        await this.characteristic.writeValueWithResponse(bytes);
+                    } else {
+                        await this.characteristic.writeValue(bytes);
+                    }
+                    return true;
+                } catch (err) {
+                    console.error("BLE 명령 전송 실패:", cmd, err);
+                    return false;
+                }
+            }
+
+            // ================================================================
+            //  INCOMING BLE PACKET PARSER
+            // ================================================================
+            handleDataReceived(event) {
+                const raw = new TextDecoder().decode(event.target.value).trim();
+                if (!raw) return;
+
+                const getField = (key) => {
+                    const m = raw.match(new RegExp(`(?:^|\\s)${key}:([^\\s\\r\\n]+)`));
+                    return m ? m[1] : null;
+                };
+
+                const st = getField("ST") || "STANDBY";
+                const b1 = getField("B1") === "1";
+                const wStr = getField("W");
+                const wl = getField("WL") === "1";
+                const pwStr = getField("PW");
+                const pwl = getField("PWL") === "1";
+                const bpmStr = getField("BPM");
+                const bs = getField("BS") || "IDLE";
+                const tempStr = getField("T");
+                const seatStr = getField("Seat") || (st === "SEATED" ? "ON" : "OFF");
+                const cal = getField("CAL") || "IDLE";
+                const irStr = getField("IR");
+
+                this.rxPacketCount += 1;
+                this.updateDebugBox({ raw, st, b1, wStr, wl, pwStr, pwl, bpmStr, bs, tempStr, seatStr, irStr });
+
+                const prevState = this.boardState;
+                this.boardState = st;
+                this.b1Connected = b1;
+                this.updateBoardBadges();
+
+                const enteringFreshWeigh =
+                    st === "WEIGHING" &&
+                    (prevState === "DONE" ||
+                        prevState === "WEIGHT_DONE" ||
+                        prevState === "STANDBY" ||
+                        prevState === "CALIBRATING" ||
+                        this.sessionSaved);
+                const enteringFreshDirectSeat =
+                    st === "SEATED" &&
+                    (prevState === "DONE" ||
+                        prevState === "WEIGHT_DONE" ||
+                        this.sessionSaved ||
+                        (prevState === "STANDBY" && (this.bpmLocked || this.tempLocked)));
+
+                if (enteringFreshWeigh) {
+                    this.resetDisplayForNewSession(true);
+                } else if (enteringFreshDirectSeat) {
+                    this.resetDisplayForNewSession(!wl);
+                }
+
+                // 1. 보정 모드 처리
+                if (st === "CALIBRATING") {
+                    this.liveCalWeight = wStr && wStr !== "-" ? parseFloat(wStr) : null;
+                    this.updateCalUIState();
+                    this.handleCalibrationResponse(cal, this.liveCalWeight);
+                    this.timestampEl.textContent = this.formatDateTime(Date.now());
+                    return;
+                }
+
+                // 2. 체중 처리:
+                //    - 안정화 전(WL:0): 변화 중인 실시간 체중값을 그대로 화면에 표시
+                //    - 1차 확정(WL:1, 5초 이내): 3회 깜박임 후 최종 체중 고정
+                //    - 착좌 전(WEIGHT_LOCKED) 백그라운드 정밀 안정화 값이 유의미(>=0.20kg)하게 변한 경우에만 갱신
+                //    - 착좌(SEATED)/이석(DONE) 중에는 절대 변경하지 않음
+                if (wStr && wStr !== "-") {
+                    const parsedW = parseFloat(wStr);
+                    if (!isNaN(parsedW)) {
+                        if (wl) {
+                            if (!this.weightLocked) {
+                                this.displayWeight = parsedW;
+                                this.weightLocked = true;
+                                if (this.weighStartClientMs) {
+                                    this.weightStabilizeSec = Number(
+                                        Math.max(0.1, (Date.now() - this.weighStartClientMs) / 1000).toFixed(1)
+                                    );
+                                }
+                                this.triggerWeightBlinkLock("고정됨 (확정)");
+                            } else if (
+                                st === "WEIGHT_LOCKED" &&
+                                this.displayWeight !== null &&
+                                Math.abs(parsedW - this.displayWeight) >= this.SIGNIFICANT_REFINE_KG
+                            ) {
+                                // 백그라운드 정밀 안정화로 유의미한 변화 발생 → 최종값 갱신
+                                this.displayWeight = parsedW;
+                                this.weightRefined = true;
+                                this.triggerWeightBlinkLock("정밀 보정 완료 (고정됨)");
+                            }
+                        } else if (!this.weightLocked) {
+                            if (parsedW >= 0.5) {
+                                if (!this.weighStartClientMs) this.weighStartClientMs = Date.now();
+                                this.displayWeight = parsedW;
+                                this.renderWeightLive("안정화 측정 중...");
+                            } else {
+                                this.weighStartClientMs = null;
+                                this.displayWeight = null;
+                                this.renderWeightCard("발판 대기", false);
+                            }
+                        }
+                    }
+                }
+
+                // 3. 상태별 생체(심박/체온) 및 배너 처리
+                if (st === "STANDBY") {
+                    this.setStageUI(
+                        "active",
+                        "Board2 연결됨 · 대기 중",
+                        "발판에 올라서거나 변좌에 착좌하면 자동으로 측정이 시작됩니다."
+                    );
+                } else if (st === "WEIGHING") {
+                    if (this.displayWeight !== null && this.displayWeight >= 0.5) {
+                        this.setStageUI(
+                            "active",
+                            "발판 승강 · 체중 측정 중",
+                            "5초 이내에 안정화된 최종 체중이 깜박인 뒤 자동 고정됩니다."
+                        );
+                    } else {
+                        this.setStageUI(
+                            "active",
+                            "Board1·Board2 연결됨 · 발판 대기",
+                            "발판에 올라서면 실시간 체중이 표시되고 5초 내 확정됩니다."
+                        );
+                    }
+                } else if (st === "WEIGHT_LOCKED") {
+                    this.setStageUI(
+                        "active",
+                        "체중 확정 · 변좌 착좌 대기",
+                        "변좌에 착좌하면 이 체중이 고정 유지되고 심박·체온 측정이 시작됩니다."
+                    );
+                } else if (st === "WEIGHT_DONE") {
+                    this.setStageUI(
+                        "warn",
+                        "체중 측정 완료 (결정값 유지)",
+                        "무게만 측정하여 기기가 절전 모드로 전환됩니다."
+                    );
+                    if (!this.sessionSaved && this.weightLocked && this.displayWeight !== null) {
+                        this.tryAutoSaveSession("WEIGHT_ONLY");
+                    }
+                } else if (st === "SEATED") {
+                    if (!this.seatStartClientMs) this.seatStartClientMs = Date.now();
+                    this.setStageUI(
+                        "active",
+                        "착좌 감지 · 심박·체온 측정 중",
+                        "체중은 고정 유지되며, 심박·체온만 실시간 측정됩니다. 일어나면 자동 확정·저장됩니다."
+                    );
+
+                    if (bs === "OK" && bpmStr && bpmStr !== "-") {
+                        const bVal = parseFloat(bpmStr);
+                        if (!isNaN(bVal) && bVal >= 45 && bVal <= 180) {
+                            this.bpm5sBuffer.push(bVal);
+                            this.sessionBpmAll.push(bVal);
+                            if (!this.bpmFirstShown) {
+                                this.bpmFirstShown = true;
+                                this.displayBpm = Math.round(bVal);
+                                this.renderBpmCard("실시간 수신", false);
+                            } else {
+                                this.bpmState.textContent = "실시간 수신 · 5초 평균 누적";
+                                this.bpmState.classList.remove("warn");
+                            }
+                        }
+                    } else {
+                        const stateMap = {
+                            STABILIZING: "센서 안정화 중...",
+                            CALIBRATING: "신호 보정 중...",
+                            MEASURING: "심박 측정 중...",
+                            NO_FINGER: "심박 센서 접촉 대기"
+                        };
+                        this.bpmState.textContent = stateMap[bs] || "신호 대기";
+                        this.bpmState.classList.toggle("warn", bs === "STABILIZING" || bs === "NO_FINGER");
+                    }
+
+                    if (tempStr && tempStr !== "NO_TOUCH" && tempStr !== "NO_FINGER" && tempStr !== "-") {
+                        const tVal = parseFloat(tempStr);
+                        if (!isNaN(tVal) && tVal >= 30 && tVal <= 42) {
+                            this.temp5sBuffer.push(tVal);
+                            this.sessionTempAll.push(tVal);
+                            if (!this.tempFirstShown) {
+                                this.tempFirstShown = true;
+                                this.displayTemp = tVal;
+                                this.renderTempCard("실시간 수신", false);
+                            } else {
+                                this.tempState.textContent = "실시간 수신 · 5초 평균 누적";
+                                this.tempState.classList.remove("warn");
+                            }
+                        }
+                    } else {
+                        this.tempState.textContent = "체온 센서 접촉 대기";
+                        this.tempState.classList.add("warn");
+                    }
+                } else if (st === "DONE") {
+                    const finalBpm =
+                        bpmStr && bpmStr !== "-"
+                            ? Math.round(parseFloat(bpmStr))
+                            : this.computeArrayMean(this.sessionBpmAll, true);
+                    const finalTemp =
+                        tempStr && tempStr !== "NO_TOUCH" && tempStr !== "NO_FINGER" && tempStr !== "-"
+                            ? parseFloat(tempStr)
+                            : this.computeArrayMean(this.sessionTempAll, false);
+
+                    if (finalBpm !== null && !isNaN(finalBpm)) {
+                        this.displayBpm = finalBpm;
+                        this.bpmLocked = true;
+                        this.renderBpmCard("고정됨 (안정 구간 평균)", true);
+                    } else {
+                        this.bpmState.textContent = "측정값 없음";
+                        this.bpmState.classList.remove("ok", "warn");
+                    }
+
+                    if (finalTemp !== null && !isNaN(finalTemp)) {
+                        this.displayTemp = finalTemp;
+                        this.tempLocked = true;
+                        this.renderTempCard("고정됨 (안정 구간 평균)", true);
+                    } else {
+                        this.tempState.textContent = "측정값 없음";
+                        this.tempState.classList.remove("ok", "warn");
+                    }
+
+                    // 이석 직후 용변 전 체중 + 심박 + 체온을 우선 1회 저장 (발판에 안 올라가도 유실 방지)
+                    if (!this.sessionSaved) {
+                        this.tryAutoSaveSession("DONE");
+                    }
+
+                    // ── 용변 후 체중(PW / PWL) 실시간 측정 및 고정 처리 ──
+                    let postWeightUpdated = false;
+                    if (pwStr && pwStr !== "-") {
+                        const parsedPW = parseFloat(pwStr);
+                        if (!isNaN(parsedPW)) {
+                            if (pwl) {
+                                if (!this.postWeightLocked) {
+                                    this.postWeight = parsedPW;
+                                    this.postWeightLocked = true;
+                                    postWeightUpdated = true;
+                                    this.weightLockBadge.textContent = "용변 후 고정";
+                                    this.triggerWeightBlinkLock("용변 후 체중 확정", parsedPW);
+                                    this.renderWeightCompareBar(parsedPW, true);
+                                } else if (
+                                    this.postWeight !== null &&
+                                    Math.abs(parsedPW - this.postWeight) >= this.SIGNIFICANT_REFINE_KG
+                                ) {
+                                    this.postWeight = parsedPW;
+                                    postWeightUpdated = true;
+                                    this.weightLockBadge.textContent = "용변 후 고정";
+                                    this.triggerWeightBlinkLock("용변 후 정밀 보정 완료", parsedPW);
+                                    this.renderWeightCompareBar(parsedPW, true);
+                                }
+                            } else if (!this.postWeightLocked && parsedPW >= 0.5) {
+                                // 용변 후 발판 승강 중: 실시간 후체중 표시 + 용변 전 체중 비교 바 노출
+                                this.renderWeightLive("용변 후 체중 안정화 중...", parsedPW);
+                                this.renderWeightCompareBar(parsedPW, false);
+                            }
+                        }
+                    }
+
+                    if (postWeightUpdated) {
+                        this.updateOrSavePostWeightInHistory(this.postWeight);
+                    }
+
+                    if (this.postWeightLocked) {
+                        const preTxt = this.weightLocked && this.displayWeight !== null
+                            ? `용변 전 ${this.displayWeight.toFixed(1)}kg → 후 ${this.postWeight.toFixed(1)}kg`
+                            : `용변 후 체중 ${this.postWeight.toFixed(1)}kg 확정`;
+                        this.setStageUI(
+                            "active",
+                            "이석 완료 · 용변 후 체중 확정",
+                            `${preTxt} · 약 45초 후 대기 모드로 복귀합니다.`
+                        );
+                    } else if (b1 && pwStr && pwStr !== "-" && parseFloat(pwStr) >= 0.5) {
+                        this.setStageUI(
+                            "active",
+                            "용변 후 체중 측정 중...",
+                            "잠시 서 계시면 5초 이내에 용변 후 체중이 깜박인 뒤 고정됩니다."
+                        );
+                    } else {
+                        this.setStageUI(
+                            "active",
+                            "이석 완료 · 용변 후 체중 측정 대기",
+                            "심박·체온이 고정되었습니다. 발판에 올라서시면 용변 후 체중과 변화량이 자동 측정됩니다."
+                        );
+                    }
+                }
+
+                this.timestampEl.textContent = this.formatDateTime(Date.now());
+                this.lastBoardState = st;
+            }
+
+            updateDebugBox({ raw, st, b1, wStr, wl, pwStr, pwl, bpmStr, bs, tempStr, seatStr, irStr }) {
+                this.rxCountText.textContent = `Rx #${this.rxPacketCount}`;
+                this.rawPacketText.textContent = raw;
+
+                this.rawStateChip.textContent = st;
+                this.rawStateChip.className = "status-chip";
+                if (st === "SEATED" || st === "WEIGHING" || st === "WEIGHT_LOCKED") this.rawStateChip.classList.add("ok");
+                else if (st === "DONE" || st === "WEIGHT_DONE") this.rawStateChip.classList.add("info");
+                else this.rawStateChip.classList.add("warn");
+                this.rawSeatText.textContent = `B1:${b1 ? 1 : 0} · Seat:${seatStr}`;
+
+                const preTxt = `${wStr && wStr !== "-" ? wStr : "-"}(${wl ? 1 : 0})`;
+                const postTxt = pwStr && pwStr !== "-" ? ` · PW:${pwStr}(${pwl ? 1 : 0})` : "";
+                this.rawWeightText.textContent = `W:${preTxt}${postTxt}`;
+
+                this.rawPpgChip.textContent = bs;
+                this.rawPpgChip.className = "status-chip";
+                if (bs === "OK" || bs === "LOCKED") this.rawPpgChip.classList.add("ok");
+                else if (bs === "STABILIZING" || bs === "CALIBRATING" || bs === "MEASURING")
+                    this.rawPpgChip.classList.add("info");
+                else if (bs === "NO_FINGER") this.rawPpgChip.classList.add("err");
+                else this.rawPpgChip.classList.add("warn");
+                this.rawBpmText.textContent = bpmStr && bpmStr !== "-" ? `${bpmStr} bpm` : "- bpm";
+
+                if (irStr !== null && !isNaN(parseInt(irStr, 10))) {
+                    const irVal = parseInt(irStr, 10);
+                    const inRange = irVal > 3000 && irVal < 200000;
+                    this.rawIrText.textContent = `${irVal.toLocaleString("ko-KR")} ${inRange ? "(접촉)" : "(미접촉)"}`;
+                    this.rawIrText.style.color = inRange ? "var(--status-ok)" : "var(--ink-muted)";
+                } else {
+                    this.rawIrText.textContent = "-";
+                    this.rawIrText.style.color = "var(--ink-secondary)";
+                }
+
+                if (tempStr && tempStr !== "NO_TOUCH" && tempStr !== "NO_FINGER" && tempStr !== "-") {
+                    const tNum = parseFloat(tempStr);
+                    this.rawTempText.textContent = !isNaN(tNum) ? `${tNum.toFixed(1)} °C` : tempStr;
+                    this.rawTempText.style.color = "var(--status-ok)";
+                } else {
+                    this.rawTempText.textContent = tempStr || "NO_TOUCH";
+                    this.rawTempText.style.color = "var(--ink-muted)";
+                }
+            }
+
+            resetDisplayForNewSession(resetWeight) {
+                this.sessionSaved = false;
+                this.currentSessionRecordId = null;
+                this.bpm5sBuffer = [];
+                this.temp5sBuffer = [];
+                this.sessionBpmAll = [];
+                this.sessionTempAll = [];
+                this.bpmFirstShown = false;
+                this.tempFirstShown = false;
+                this.seatStartClientMs = null;
+
+                this.postWeight = null;
+                this.postWeightLocked = false;
+                this.weightCompareBar.classList.remove("show");
+                this.weightLockBadge.textContent = "고정값";
+
+                if (resetWeight) {
+                    clearTimeout(this.weightBlinkTimer);
+                    this.displayWeight = null;
+                    this.weightLocked = false;
+                    this.weighStartClientMs = null;
+                    this.weightStabilizeSec = null;
+                    this.weightRefined = false;
+                    this.weightValue.classList.remove("is-live", "is-blinking");
+                    this.renderWeightCard("발판 대기", false);
+                }
+
+                this.displayBpm = null;
+                this.bpmLocked = false;
+                this.renderBpmCard("착좌 대기", false);
+
+                this.displayTemp = null;
+                this.tempLocked = false;
+                this.renderTempCard("착좌 대기", false);
+
+                this.saveStatusText.textContent = "측정 완료 시 체중·심박·체온 자동 저장";
+            }
+
+            refreshBio5Sec() {
+                if (!this.isConnected || this.boardState !== "SEATED") return;
+
+                if (this.bpm5sBuffer.length > 0) {
+                    const avg = this.bpm5sBuffer.reduce((a, b) => a + b, 0) / this.bpm5sBuffer.length;
+                    this.bpm5sBuffer = [];
+                    this.displayBpm = Math.round(avg);
+                    this.fadeAndUpdate(this.bpmValue, () => {
+                        this.renderBpmCard("5초 평균 갱신", false);
+                    });
+                }
+
+                if (this.temp5sBuffer.length > 0) {
+                    const avg = this.temp5sBuffer.reduce((a, b) => a + b, 0) / this.temp5sBuffer.length;
+                    this.temp5sBuffer = [];
+                    this.displayTemp = avg;
+                    this.fadeAndUpdate(this.tempValue, () => {
+                        this.renderTempCard("5초 평균 갱신", false);
+                    });
+                }
+            }
+
+            finalizeSessionFromBackup() {
+                const b = this.computeArrayMean(this.sessionBpmAll, true);
+                const t = this.computeArrayMean(this.sessionTempAll, false);
+                if (b !== null) {
+                    this.displayBpm = b;
+                    this.bpmLocked = true;
+                    this.renderBpmCard("고정됨", true);
+                }
+                if (t !== null) {
+                    this.displayTemp = t;
+                    this.tempLocked = true;
+                    this.renderTempCard("고정됨", true);
+                }
+                this.tryAutoSaveSession();
+            }
+
+            computeArrayMean(arr, roundInt) {
+                if (!arr || arr.length === 0) return null;
+                const sorted = [...arr].sort((a, b) => a - b);
+                const trim = sorted.length >= 5 ? Math.max(1, Math.floor(sorted.length * 0.1)) : 0;
+                const slice = sorted.slice(trim, sorted.length - trim);
+                const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
+                return roundInt ? Math.round(avg) : avg;
+            }
+
+            // ================================================================
+            //  CARD RENDERING HELPERS
+            // ================================================================
+            renderWeightLive(stateText, overrideVal = null) {
+                const val = overrideVal !== null ? overrideVal : this.displayWeight;
+                this.weightCard.classList.remove("is-locked");
+                this.weightValue.classList.remove("is-empty", "is-blinking");
+                this.weightValue.classList.add("is-live");
+                this.weightValue.textContent = val !== null ? Number(val).toFixed(1) : "--";
+                this.weightState.textContent = stateText;
+                this.weightState.classList.remove("ok");
+            }
+
+            triggerWeightBlinkLock(doneLabel, overrideVal = null) {
+                const val = overrideVal !== null ? overrideVal : this.displayWeight;
+                clearTimeout(this.weightBlinkTimer);
+                this.weightValue.classList.remove("is-live", "is-empty", "is-blinking");
+                this.weightValue.textContent = val !== null ? Number(val).toFixed(1) : "--";
+                void this.weightValue.offsetWidth;
+
+                this.weightCard.classList.remove("is-locked");
+                this.weightValue.classList.add("is-blinking");
+                this.weightState.textContent = "최종 체중 확정 중...";
+                this.weightState.classList.remove("ok");
+
+                this.weightBlinkTimer = setTimeout(() => {
+                    this.weightValue.classList.remove("is-blinking");
+                    this.renderWeightCard(doneLabel, true, val);
+                }, 1320);
+            }
+
+            renderWeightCard(stateText, locked, overrideVal = null) {
+                const val = overrideVal !== null ? overrideVal : this.displayWeight;
+                this.weightCard.classList.toggle("is-locked", !!locked);
+                this.weightValue.classList.remove("is-live", "is-blinking");
+                if (val === null || val === undefined || isNaN(val)) {
+                    this.weightValue.textContent = "--";
+                    this.weightValue.classList.add("is-empty");
+                } else {
+                    this.weightValue.textContent = Number(val).toFixed(1);
+                    this.weightValue.classList.remove("is-empty");
+                }
+                this.weightState.textContent = stateText;
+                this.weightState.classList.toggle("ok", !!locked);
+            }
+
+            renderWeightCompareBar(postVal, locked) {
+                this.weightCompareBar.classList.add("show");
+                this.weightCompareDiff.classList.remove("is-up", "is-flat");
+
+                if (this.weightLocked && this.displayWeight !== null && !isNaN(this.displayWeight)) {
+                    const pre = Number(this.displayWeight.toFixed(1));
+                    const post = Number(Number(postVal).toFixed(1));
+                    const diff = Number((post - pre).toFixed(1));
+                    const diffGrams = Math.round(Math.abs(diff) * 1000);
+
+                    this.weightComparePre.textContent = `용변 전 ${pre.toFixed(1)} kg`;
+                    if (diff < 0) {
+                        this.weightCompareDiff.textContent = `${diff.toFixed(1)} kg (-${diffGrams}g)`;
+                    } else if (diff > 0) {
+                        this.weightCompareDiff.textContent = `+${diff.toFixed(1)} kg`;
+                        this.weightCompareDiff.classList.add("is-up");
+                    } else {
+                        this.weightCompareDiff.textContent = `변화 없음 (0.0 kg)`;
+                        this.weightCompareDiff.classList.add("is-flat");
+                    }
+                } else {
+                    this.weightComparePre.textContent = "용변 전 미측정";
+                    this.weightCompareDiff.textContent = locked ? "용변 후 확정" : "측정 중...";
+                    this.weightCompareDiff.classList.add("is-flat");
+                }
+            }
+
+            renderBpmCard(stateText, locked) {
+                this.bpmCard.classList.toggle("is-locked", !!locked);
+                if (this.displayBpm === null) {
+                    this.bpmValue.textContent = "--";
+                    this.bpmValue.classList.add("is-empty");
+                } else {
+                    this.bpmValue.textContent = String(this.displayBpm);
+                    this.bpmValue.classList.remove("is-empty");
+                }
+                this.bpmState.textContent = stateText;
+                this.bpmState.classList.toggle("ok", !!locked);
+                if (locked) this.bpmState.classList.remove("warn");
+            }
+
+            renderTempCard(stateText, locked) {
+                this.tempCard.classList.toggle("is-locked", !!locked);
+                if (this.displayTemp === null) {
+                    this.tempValue.textContent = "--";
+                    this.tempValue.classList.add("is-empty");
+                } else {
+                    this.tempValue.textContent = Number(this.displayTemp).toFixed(1);
+                    this.tempValue.classList.remove("is-empty");
+                }
+                this.tempState.textContent = stateText;
+                this.tempState.classList.toggle("ok", !!locked);
+                if (locked) this.tempState.classList.remove("warn");
+            }
+
+            fadeAndUpdate(el, cb) {
+                el.style.opacity = "0.25";
+                setTimeout(() => {
+                    cb();
+                    el.style.opacity = "1";
+                }, 160);
+            }
+
+            // ================================================================
+            //  WEIGHT CALIBRATION WORKFLOW
+            // ================================================================
+            async enterCalibrationView() {
+                this.setNotice(this.calNotice, "");
+                this.calWaiting = false;
+                this.updateCalUIState();
+
+                if (this.isConnected) {
+                    await this.sendBleCommand("CAL_START");
+                } else {
+                    this.setNotice(
+                        this.calNotice,
+                        "Board2(HealthMonitor)에 연결되어 있지 않습니다. 발판에 올라서서 깨운 뒤 홈에서 기기를 연결해 주세요.",
+                        ""
+                    );
+                }
+            }
+
+            updateCalUIState() {
+                if (!this.isConnected) {
+                    this.calConnLabel.textContent = "Board2 미연결 · 기기를 먼저 연결해 주세요";
+                    this.calLiveWeightEl.innerHTML = `--.-<span>kg</span>`;
+                    this.applyCalBtn.disabled = true;
+                    this.tareBtn.disabled = true;
+                    return;
+                }
+
+                if (!this.b1Connected) {
+                    this.calConnLabel.textContent = "발판(Board1) 연결 대기 중 · 발판에 무게를 올려 깨워주세요";
+                    this.calLiveWeightEl.innerHTML = `--.-<span>kg</span>`;
+                    this.applyCalBtn.disabled = true;
+                    this.tareBtn.disabled = true;
+                    return;
+                }
+
+                this.calConnLabel.textContent = "발판(Board1) 연결됨 · 실시간 측정값";
+                const disp = this.liveCalWeight !== null ? this.liveCalWeight.toFixed(1) : "0.0";
+                this.calLiveWeightEl.innerHTML = `${disp}<span>kg</span>`;
+                this.applyCalBtn.disabled = this.calWaiting;
+                this.tareBtn.disabled = this.calWaiting;
+            }
+
+            async submitCalibration() {
+                if (!this.isConnected || !this.b1Connected) {
+                    this.setNotice(this.calNotice, "발판(Board1)이 연결된 상태에서 보정할 수 있습니다.", "err");
+                    return;
+                }
+
+                const knownKg = parseFloat(this.knownWeightInput.value);
+                if (isNaN(knownKg) || knownKg < 0.5 || knownKg > 250) {
+                    this.setNotice(this.calNotice, "0.5 ~ 250 kg 사이의 정확한 실제 무게를 입력해 주세요.", "err");
+                    return;
+                }
+
+                this.calWaiting = true;
+                this.updateCalUIState();
+                this.setNotice(this.calNotice, "발판 센서 보정 중입니다... 발판 위에서 움직이지 마세요.", "");
+
+                const ok = await this.sendBleCommand(`CAL:${knownKg.toFixed(2)}`);
+                if (!ok) {
+                    this.calWaiting = false;
+                    this.updateCalUIState();
+                    this.setNotice(this.calNotice, "보정 명령 전송에 실패했습니다. 다시 시도해 주세요.", "err");
+                    return;
+                }
+
+                clearTimeout(this.calTimeoutTimer);
+                this.calTimeoutTimer = setTimeout(() => {
+                    if (this.calWaiting) {
+                        this.calWaiting = false;
+                        this.updateCalUIState();
+                        this.setNotice(this.calNotice, "발판 응답 시간이 초과되었습니다. 다시 시도해 주세요.", "err");
+                    }
+                }, 6000);
+            }
+
+            async submitTare() {
+                if (!this.isConnected || !this.b1Connected) {
+                    this.setNotice(this.calNotice, "발판(Board1)이 연결되어 있어야 영점을 맞출 수 있습니다.", "err");
+                    return;
+                }
+
+                this.calWaiting = true;
+                this.updateCalUIState();
+                this.setNotice(this.calNotice, "영점(0kg) 조절 중입니다... 발판을 비워두세요.", "");
+                await this.sendBleCommand("TARE");
+
+                clearTimeout(this.calTimeoutTimer);
+                this.calTimeoutTimer = setTimeout(() => {
+                    if (this.calWaiting) {
+                        this.calWaiting = false;
+                        this.updateCalUIState();
+                    }
+                }, 5000);
+            }
+
+            handleCalibrationResponse(cal, verifiedWeight) {
+                if (cal === "OK") {
+                    clearTimeout(this.calTimeoutTimer);
+                    this.calWaiting = false;
+                    this.updateCalUIState();
+                    const wTxt = verifiedWeight !== null ? `${verifiedWeight.toFixed(1)} kg` : "";
+                    this.setNotice(
+                        this.calNotice,
+                        `보정이 완료되어 발판 메모리에 저장되었습니다! ${wTxt ? `(보정 후 측정: ${wTxt})` : ""} [보정 완료]를 눌러 홈으로 돌아가세요.`,
+                        "ok"
+                    );
+                    this.showToast("체중 보정이 완료되었습니다.");
+                } else if (cal === "ERR") {
+                    clearTimeout(this.calTimeoutTimer);
+                    this.calWaiting = false;
+                    this.updateCalUIState();
+                    this.setNotice(
+                        this.calNotice,
+                        "보정에 실패했습니다. 발판 위에 실제 무게가 올려져 있는지 확인 후 다시 시도해 주세요.",
+                        "err"
+                    );
+                } else if (cal === "TARE_OK") {
+                    clearTimeout(this.calTimeoutTimer);
+                    this.calWaiting = false;
+                    this.updateCalUIState();
+                    this.setNotice(this.calNotice, "영점(0.0 kg)이 맞춰졌습니다. 이제 무게를 올려 보정하세요.", "ok");
+                    this.showToast("영점 맞추기 완료");
+                }
+            }
+
+            async finishCalibration() {
+                clearTimeout(this.calTimeoutTimer);
+                this.calWaiting = false;
+                if (this.isConnected) {
+                    await this.sendBleCommand("CAL_END");
+                }
+                this.switchView("home");
+            }
+
+            // ================================================================
+            //  LOCAL STORAGE AUTO-SAVE, HISTORY, PAGINATION & 7-DAY TRASH
+            // ================================================================
+            formatDateTime(ts) {
+                const d = new Date(ts);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, "0");
+                const dd = String(d.getDate()).padStart(2, "0");
+                const hh = String(d.getHours()).padStart(2, "0");
+                const min = String(d.getMinutes()).padStart(2, "0");
+                const ss = String(d.getSeconds()).padStart(2, "0");
+                return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
+            }
+
+            loadHistory() {
+                try {
+                    const arr = JSON.parse(localStorage.getItem(this.HISTORY_KEY) || "[]");
+                    return Array.isArray(arr) ? arr.sort((a, b) => b.timestamp - a.timestamp) : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            saveHistory(list) {
+                localStorage.setItem(this.HISTORY_KEY, JSON.stringify(list));
+                this.updateHistoryCounts();
+            }
+
+            loadTrash() {
+                try {
+                    const arr = JSON.parse(localStorage.getItem(this.TRASH_KEY) || "[]");
+                    return Array.isArray(arr) ? arr.sort((a, b) => b.deletedAt - a.deletedAt) : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            saveTrash(list) {
+                localStorage.setItem(this.TRASH_KEY, JSON.stringify(list));
+                this.updateHistoryCounts();
+            }
+
+            purgeExpiredTrash() {
+                const now = Date.now();
+                const trash = this.loadTrash();
+                const valid = trash.filter((item) => now - item.deletedAt < this.TRASH_RETENTION_MS);
+                if (valid.length !== trash.length) {
+                    this.saveTrash(valid);
+                }
+            }
+
+            hydrateSaveStatusFromHistory() {
+                const history = this.loadHistory();
+                if (history.length > 0) {
+                    this.saveStatusText.textContent = `로컬 누적 ${history.length}건 저장됨`;
+                }
+            }
+
+            tryAutoSaveSession(saveReason = "DONE") {
+                const hasWeight = this.weightLocked && this.displayWeight !== null && !isNaN(this.displayWeight);
+                const hasTemp = this.tempLocked && this.displayTemp !== null && !isNaN(this.displayTemp);
+                const hasBpm = this.bpmLocked && this.displayBpm !== null && !isNaN(this.displayBpm);
+
+                if (!hasWeight && !hasTemp && !hasBpm) {
+                    this.saveStatusText.textContent = "확정된 측정값 없음 (저장 생략)";
+                    return;
+                }
+
+                const now = Date.now();
+                const history = this.loadHistory();
+                const weightVal = hasWeight ? Number(Number(this.displayWeight).toFixed(1)) : null;
+                const tempVal = hasTemp ? Number(Number(this.displayTemp).toFixed(1)) : null;
+                const bpmVal = hasBpm ? Math.round(this.displayBpm) : null;
+
+                // 직전 체중 기록과 비교해 변화량(weightDelta) 자동 계산
+                let weightDelta = null;
+                if (weightVal !== null) {
+                    const prevWeightRec = history.find((r) => r.weight !== null && r.weight !== undefined && !isNaN(r.weight));
+                    if (prevWeightRec) {
+                        weightDelta = Number((weightVal - Number(prevWeightRec.weight)).toFixed(1));
+                    }
+                }
+
+                const seatDurationSec =
+                    this.seatStartClientMs && saveReason !== "WEIGHT_ONLY"
+                        ? Math.max(1, Math.round((now - this.seatStartClientMs) / 1000))
+                        : null;
+
+                let sessionType = "FULL";
+                if (hasWeight && !hasTemp && !hasBpm) sessionType = "WEIGHT_ONLY";
+                else if (!hasWeight && (hasTemp || hasBpm)) sessionType = "BIO_ONLY";
+
+                const record = {
+                    id: `${now}_${Math.random().toString(36).slice(2, 7)}`,
+                    timestamp: now,
+                    dateText: this.formatDateTime(now),
+                    sessionType: sessionType,
+                    weight: weightVal,
+                    postWeight: null,
+                    voidDiff: null,
+                    weightDelta: weightDelta,
+                    weightStabilizeSec: hasWeight ? this.weightStabilizeSec : null,
+                    weightRefined: hasWeight ? !!this.weightRefined : false,
+                    temp: tempVal,
+                    bpm: bpmVal,
+                    seatDurationSec: seatDurationSec
+                };
+
+                history.unshift(record);
+                this.currentSessionRecordId = record.id;
+                this.saveHistory(history);
+
+                this.sessionSaved = true;
+                const savedParts = [];
+                if (weightVal !== null) savedParts.push("체중");
+                if (tempVal !== null) savedParts.push("체온");
+                if (bpmVal !== null) savedParts.push("심박");
+                const summaryLabel = savedParts.join("·");
+
+                this.saveStatusText.textContent = `자동 저장 완료 (${summaryLabel} · 총 ${history.length}건)`;
+                this.showToast(`${summaryLabel} 측정값이 로컬에 자동 저장되었습니다.`);
+                if (this.activeView === "history") this.renderHistoryView();
+            }
+
+            updateOrSavePostWeightInHistory(postWeightVal) {
+                const postW = Number(Number(postWeightVal).toFixed(1));
+                if (isNaN(postW) || postW < 0.5) return;
+
+                const history = this.loadHistory();
+                if (this.currentSessionRecordId) {
+                    const idx = history.findIndex((r) => r.id === this.currentSessionRecordId);
+                    if (idx !== -1) {
+                        const rec = history[idx];
+                        rec.postWeight = postW;
+                        rec.voidDiff =
+                            rec.weight !== null && rec.weight !== undefined
+                                ? Number((postW - Number(rec.weight)).toFixed(1))
+                                : null;
+                        if (rec.sessionType === "BIO_ONLY") rec.sessionType = "FULL";
+                        this.saveHistory(history);
+
+                        const diffStr =
+                            rec.voidDiff !== null
+                                ? ` (${rec.voidDiff > 0 ? "+" : ""}${rec.voidDiff.toFixed(1)}kg)`
+                                : "";
+                        this.saveStatusText.textContent = `용변 후 체중 반영 완료: ${postW.toFixed(1)}kg${diffStr}`;
+                        this.showToast(`용변 후 체중 ${postW.toFixed(1)}kg${diffStr} 저장 완료`);
+                        if (this.activeView === "history") this.renderHistoryView();
+                        return;
+                    }
+                }
+
+                // 기존 세션 저장 기록이 없었다면(용변 전/심박/체온 모두 미측정 후 용변 후 발판만 밟은 경우) 새 기록 저장
+                const now = Date.now();
+                const record = {
+                    id: `${now}_${Math.random().toString(36).slice(2, 7)}`,
+                    timestamp: now,
+                    dateText: this.formatDateTime(now),
+                    sessionType: "WEIGHT_ONLY",
+                    weight: null,
+                    postWeight: postW,
+                    voidDiff: null,
+                    weightDelta: null,
+                    weightStabilizeSec: null,
+                    weightRefined: false,
+                    temp: null,
+                    bpm: null,
+                    seatDurationSec: null
+                };
+                history.unshift(record);
+                this.currentSessionRecordId = record.id;
+                this.sessionSaved = true;
+                this.saveHistory(history);
+                this.saveStatusText.textContent = `용변 후 체중 저장 완료 (${postW.toFixed(1)}kg)`;
+                this.showToast(`용변 후 체중 ${postW.toFixed(1)}kg이 저장되었습니다.`);
+                if (this.activeView === "history") this.renderHistoryView();
+            }
+
+            exportHistoryCsv() {
+                const history = this.loadHistory();
+                if (history.length === 0) {
+                    this.showToast("내보낼 저장 기록이 없습니다.");
+                    return;
+                }
+
+                const typeLabelMap = { FULL: "전체", WEIGHT_ONLY: "체중만", BIO_ONLY: "심박·체온" };
+                const header = "측정시각,구분,용변전체중(kg),용변후체중(kg),전후변화(kg),직전대비(kg),체온(°C),심박수(bpm),체중안정화(초),착좌시간(초),정밀보정";
+                const rows = history.map((item) => {
+                    const dText = item.dateText || this.formatDateTime(item.timestamp);
+                    const typeText = typeLabelMap[item.sessionType] || "전체";
+                    const wText = item.weight !== null && item.weight !== undefined ? Number(item.weight).toFixed(1) : "";
+                    const pwText = item.postWeight !== null && item.postWeight !== undefined ? Number(item.postWeight).toFixed(1) : "";
+                    const vdText =
+                        item.voidDiff !== null && item.voidDiff !== undefined
+                            ? `${item.voidDiff > 0 ? "+" : ""}${Number(item.voidDiff).toFixed(1)}`
+                            : "";
+                    const wdText =
+                        item.weightDelta !== null && item.weightDelta !== undefined
+                            ? `${item.weightDelta > 0 ? "+" : ""}${Number(item.weightDelta).toFixed(1)}`
+                            : "";
+                    const tText = item.temp !== null && item.temp !== undefined ? Number(item.temp).toFixed(1) : "";
+                    const bText = item.bpm !== null && item.bpm !== undefined ? String(Math.round(item.bpm)) : "";
+                    const stabText =
+                        item.weightStabilizeSec !== null && item.weightStabilizeSec !== undefined
+                            ? Number(item.weightStabilizeSec).toFixed(1)
+                            : "";
+                    const seatText =
+                        item.seatDurationSec !== null && item.seatDurationSec !== undefined
+                            ? String(item.seatDurationSec)
+                            : "";
+                    const refText = item.weightRefined ? "Y" : "N";
+                    return `${dText},${typeText},${wText},${pwText},${vdText},${wdText},${tText},${bText},${stabText},${seatText},${refText}`;
+                });
+
+                const csvContent = "\uFEFF" + [header, ...rows].join("\n");
+                const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const now = new Date();
+                const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(
+                    now.getDate()
+                ).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}${String(
+                    now.getMinutes()
+                ).padStart(2, "0")}`;
+
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `yellosis_health_history_${stamp}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showToast(`건강 측정 기록 ${history.length}건을 CSV로 저장했습니다.`);
+            }
+
+            moveToTrash(id) {
+                const history = this.loadHistory();
+                const idx = history.findIndex((r) => r.id === id);
+                if (idx === -1) return;
+
+                const [removed] = history.splice(idx, 1);
+                removed.deletedAt = Date.now();
+
+                const trash = this.loadTrash();
+                trash.unshift(removed);
+
+                this.saveHistory(history);
+                this.saveTrash(trash);
+                this.renderHistoryView();
+                this.showToast("휴지통으로 이동했습니다. (7일간 복구 가능)");
+            }
+
+            restoreFromTrash(id) {
+                const trash = this.loadTrash();
+                const idx = trash.findIndex((r) => r.id === id);
+                if (idx === -1) return;
+
+                const [restored] = trash.splice(idx, 1);
+                delete restored.deletedAt;
+
+                const history = this.loadHistory();
+                history.push(restored);
+                history.sort((a, b) => b.timestamp - a.timestamp);
+
+                this.saveTrash(trash);
+                this.saveHistory(history);
+                this.renderHistoryView();
+                this.showToast("히스토리로 복구되었습니다.");
+            }
+
+            permanentlyDeleteFromTrash(id) {
+                const trash = this.loadTrash().filter((r) => r.id !== id);
+                this.saveTrash(trash);
+                this.renderHistoryView();
+                this.showToast("영구 삭제되었습니다.");
+            }
+
+            emptyTrash() {
+                if (this.loadTrash().length === 0) return;
+                if (!confirm("휴지통의 모든 기록을 영구 삭제하시겠습니까?")) return;
+                this.saveTrash([]);
+                this.currentPage = 1;
+                this.renderHistoryView();
+                this.showToast("휴지통을 비웠습니다.");
+            }
+
+            updateHistoryCounts() {
+                const hCount = this.loadHistory().length;
+                const tCount = this.loadTrash().length;
+                this.homeHistoryCount.textContent = String(hCount);
+                this.historyTabCount.textContent = String(hCount);
+                this.trashTabCount.textContent = String(tCount);
+            }
+
+            getActiveList() {
+                return this.historySubTab === "history" ? this.loadHistory() : this.loadTrash();
+            }
+
+            getTotalPages() {
+                const total = this.getActiveList().length;
+                return Math.max(1, Math.ceil(total / this.PAGE_SIZE));
+            }
+
+            goToPage(page) {
+                const totalPages = this.getTotalPages();
+                this.currentPage = Math.min(Math.max(1, page), totalPages);
+                this.renderHistoryView();
+            }
+
+            renderHistoryView() {
+                const isTrash = this.historySubTab === "trash";
+                this.tabHistory.classList.toggle("active", !isTrash);
+                this.tabHistory.setAttribute("aria-selected", String(!isTrash));
+                this.tabTrash.classList.toggle("active", isTrash);
+                this.tabTrash.setAttribute("aria-selected", String(isTrash));
+                this.trashInfoBar.classList.toggle("show", isTrash);
+
+                const list = this.getActiveList();
+                const totalPages = Math.max(1, Math.ceil(list.length / this.PAGE_SIZE));
+                if (this.currentPage > totalPages) this.currentPage = totalPages;
+
+                this.emptyTrashBtn.style.display = isTrash && list.length > 0 ? "inline-block" : "none";
+
+                this.pageInfoText.textContent = `${this.currentPage} / ${totalPages}`;
+                this.pageFirstBtn.disabled = this.currentPage <= 1;
+                this.pagePrevBtn.disabled = this.currentPage <= 1;
+                this.pageNextBtn.disabled = this.currentPage >= totalPages;
+                this.pageLastBtn.disabled = this.currentPage >= totalPages;
+
+                if (list.length === 0) {
+                    this.historyList.innerHTML = `
+                        <div class="empty-state">
+                            <strong>${isTrash ? "휴지통이 비어 있습니다." : "저장된 측정 기록이 없습니다."}</strong>
+                            <span>${isTrash
+                            ? "삭제한 기록은 이곳에서 일주일(7일) 동안 보관됩니다."
+                            : "체중·체온·심박 측정이 완료되면 자동으로 이곳에 저장됩니다."
+                        }</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const startIdx = (this.currentPage - 1) * this.PAGE_SIZE;
+                const pageItems = list.slice(startIdx, startIdx + this.PAGE_SIZE);
+                const now = Date.now();
+                const typeLabelMap = { FULL: "전체", WEIGHT_ONLY: "체중만", BIO_ONLY: "심박·체온" };
+
+                this.historyList.innerHTML = pageItems
+                    .map((item, idx) => {
+                        const isLatest = !isTrash && this.currentPage === 1 && idx === 0;
+                        const dateStr = item.dateText || this.formatDateTime(item.timestamp);
+                        const hasPreW = item.weight !== null && item.weight !== undefined;
+                        const hasPostW = item.postWeight !== null && item.postWeight !== undefined;
+                        const wMainText = hasPostW
+                            ? Number(item.postWeight).toFixed(1)
+                            : hasPreW
+                                ? Number(item.weight).toFixed(1)
+                                : "--";
+                        const tText = item.temp !== null && item.temp !== undefined ? Number(item.temp).toFixed(1) : "--";
+                        const bText = item.bpm !== null && item.bpm !== undefined ? String(item.bpm) : "--";
+
+                        let wDeltaHtml = "";
+                        if (hasPreW && hasPostW) {
+                            const vd = Number((Number(item.postWeight) - Number(item.weight)).toFixed(1));
+                            const cls = vd < 0 ? "delta-down" : vd > 0 ? "delta-up" : "delta-flat";
+                            wDeltaHtml = `<div class="h-sub-delta ${cls}">전${Number(item.weight).toFixed(1)} (${vd > 0 ? "+" : ""}${vd.toFixed(1)})</div>`;
+                        } else if (hasPostW) {
+                            wDeltaHtml = `<div class="h-sub-delta delta-flat">용변 후</div>`;
+                        } else if (item.weightDelta !== null && item.weightDelta !== undefined) {
+                            const d = Number(item.weightDelta);
+                            if (d > 0) wDeltaHtml = `<div class="h-sub-delta delta-up">▲ +${d.toFixed(1)}</div>`;
+                            else if (d < 0) wDeltaHtml = `<div class="h-sub-delta delta-down">▼ ${d.toFixed(1)}</div>`;
+                            else wDeltaHtml = `<div class="h-sub-delta delta-flat">0.0</div>`;
+                        }
+
+                        const subMetaParts = [];
+                        if (item.weightStabilizeSec !== null && item.weightStabilizeSec !== undefined) {
+                            subMetaParts.push(`안정화 ${Number(item.weightStabilizeSec).toFixed(1)}초`);
+                        }
+                        if (item.seatDurationSec !== null && item.seatDurationSec !== undefined) {
+                            subMetaParts.push(`착좌 ${item.seatDurationSec}초`);
+                        }
+                        const subMetaText = subMetaParts.join(" · ");
+
+                        let badgeHtml = "";
+                        let actionsHtml = "";
+
+                        if (isTrash) {
+                            const remainMs = Math.max(0, this.TRASH_RETENTION_MS - (now - item.deletedAt));
+                            const remainDays = Math.max(1, Math.ceil(remainMs / (24 * 60 * 60 * 1000)));
+                            badgeHtml = `<span class="trash-remain-badge">D-${remainDays} (${remainDays}일 남음)</span>`;
+                            actionsHtml = `
+                                <button class="mini-btn restore" data-action="restore" data-id="${item.id}" type="button">복구</button>
+                                <button class="mini-btn danger" data-action="purge" data-id="${item.id}" type="button">영구 삭제</button>
+                            `;
+                        } else {
+                            const typeTag = item.sessionType && typeLabelMap[item.sessionType]
+                                ? `<span class="type-tag">${typeLabelMap[item.sessionType]}</span>`
+                                : "";
+                            const refinedTag = item.weightRefined ? `<span class="refined-tag">정밀보정</span>` : "";
+                            const latestTag = isLatest ? `<span class="latest-tag">최근 측정</span>` : "";
+                            badgeHtml = `<span class="badge-group">${typeTag}${refinedTag}${latestTag}</span>`;
+                            actionsHtml = `
+                                <button class="mini-btn danger" data-action="delete" data-id="${item.id}" type="button">삭제</button>
+                            `;
+                        }
+
+                        return `
+                            <article class="history-card ${isLatest ? "is-latest" : ""}">
+                                <div class="history-card-top">
+                                    <span class="history-date">${dateStr}</span>
+                                    ${badgeHtml}
+                                </div>
+                                <div class="history-metrics">
+                                    <div class="h-metric">
+                                        <div class="h-metric-label">${hasPostW ? "체중(후)" : "체중"}</div>
+                                        <div class="h-metric-val">${wMainText}<span class="h-metric-unit">kg</span></div>
+                                        ${wDeltaHtml}
+                                    </div>
+                                    <div class="h-metric">
+                                        <div class="h-metric-label">체온</div>
+                                        <div class="h-metric-val">${tText}<span class="h-metric-unit">°C</span></div>
+                                    </div>
+                                    <div class="h-metric">
+                                        <div class="h-metric-label">심박수</div>
+                                        <div class="h-metric-val">${bText}<span class="h-metric-unit">bpm</span></div>
+                                    </div>
+                                </div>
+                                <div class="history-card-foot">
+                                    <span class="history-submeta">${subMetaText}</span>
+                                    <div class="history-card-actions">
+                                        ${actionsHtml}
+                                    </div>
+                                </div>
+                            </article>
+                        `;
+                    })
+                    .join("");
+
+                this.historyList.querySelectorAll("button[data-action]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const action = btn.dataset.action;
+                        const id = btn.dataset.id;
+                        if (action === "delete") this.moveToTrash(id);
+                        else if (action === "restore") this.restoreFromTrash(id);
+                        else if (action === "purge") this.permanentlyDeleteFromTrash(id);
+                    });
+                });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            window.smartToiletApp = new SmartToiletApp();
+        });
+    </script>
+</body>
+
+</html>
